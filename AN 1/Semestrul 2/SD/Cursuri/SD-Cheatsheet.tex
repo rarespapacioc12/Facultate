@@ -1,0 +1,805 @@
+% =====================================================================
+%  STRUCTURI DE DATE — CHEATSHEET DE EXAMEN (extins, ~15-18 pagini)
+%  Compilare: pdfLaTeX (TeX Live >= 2018) sau XeLaTeX. Recomandat: Overleaf.
+% =====================================================================
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[romanian]{babel}
+\usepackage[a4paper,margin=1.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{multicol}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{microtype}
+\usepackage{lastpage}
+\usepackage{fancyhdr}
+
+\definecolor{cprim}{HTML}{1F4E8C}
+\definecolor{csec}{HTML}{6A2C91}
+\definecolor{ccode}{HTML}{F4F6FB}
+\definecolor{ccom}{HTML}{2E7D32}
+\definecolor{ckw}{HTML}{1F4E8C}
+\definecolor{cmodel}{HTML}{B5651D}
+
+\titleformat{\section}{\normalsize\bfseries\color{cprim}}{\thesection.}{0.4em}{}
+\titleformat{\subsection}{\small\bfseries\color{csec}}{}{0em}{}
+\titlespacing*{\section}{0pt}{13pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+
+\setlist[itemize]{leftmargin=1.2em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.7em,topsep=3pt,itemsep=3pt,parsep=0pt}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.5pt}
+\setlength{\columnsep}{16pt}
+
+\lstdefinestyle{cpp}{basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,
+  breaklines=true,breakatwhitespace=true,showstringspaces=false,
+  commentstyle=\color{ccom},keywordstyle=\color{ckw}\bfseries,
+  morekeywords={Node,struct,int,void,return,if,else,while,for,new,delete,nullptr,true,false,bool,vector,swap},
+  aboveskip=6pt,belowskip=5pt,xleftmargin=4pt,framexleftmargin=2pt,backgroundcolor=\color{ccode},frame=none}
+\lstdefinestyle{art}{basicstyle=\ttfamily\scriptsize,columns=fixed,keepspaces=true,
+  aboveskip=6pt,belowskip=5pt,xleftmargin=4pt}
+
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\color{cprim}\textbf{Structuri de Date — Cheatsheet}}
+\fancyhead[R]{\footnotesize Pag.\ \thepage/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\key}[1]{\textcolor{cprim}{\textbf{#1}}}
+\newcommand{\mq}[1]{\textcolor{cmodel}{\textbf{#1}}}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+
+\begin{document}
+\normalsize
+
+\begin{center}
+{\Large\bfseries\color{cprim} Structuri de Date — Cheatsheet de Examen}\\[2pt]
+{\small Cod $\cdot$ desene $\cdot$ complexități complete $\cdot$ \textbf{toate problemele din cele 5 modele rezolvate} (iunie/iulie/sept.\ 2024 \& iunie/iulie 2025)}
+\end{center}
+\vspace{-3pt}
+
+% =====================================================================
+\section{Tabele de complexități (toate structurile, toate operațiile)}
+\subsection{Dicționar / mulțime (căutare, succesor, sortare)}
+\noindent\footnotesize
+\begin{tabularx}{\textwidth}{@{}l*{8}{C}@{}}
+\toprule
+\textbf{Structură} & \textbf{Căut.} & \textbf{Inser.} & \textbf{Șterg.} & \textbf{Min/Max} & \textbf{Succ/Pred} & \textbf{al $k$-lea} & \textbf{Sortat} & \textbf{Mem.}\\
+\midrule
+Vector nesortat        & $O(n)$ & $O(1)^{*}$ & $O(n)$ & $O(n)$ & $O(n)$ & $O(n)$ & $O(n\log n)$ & $O(n)$\\
+Vector sortat          & $O(\log n)$ & $O(n)$ & $O(n)$ & $O(1)$ & $O(\log n)$ & $O(1)$ & $O(n)$ & $O(n)$\\
+Listă dublu înl.       & $O(n)$ & $O(1)^{\dagger}$ & $O(1)^{\dagger}$ & $O(n)$ & $O(n)$ & $O(n)$ & $O(n\log n)$ & $O(n)$\\
+BST (medie)            & $O(\log n)$ & $O(\log n)$ & $O(\log n)$ & $O(\log n)$ & $O(\log n)$ & $O(\log n)$ & $O(n)$ & $O(n)$\\
+BST (worst, lanț)      & $O(n)$ & $O(n)$ & $O(n)$ & $O(n)$ & $O(n)$ & $O(n)$ & $O(n)$ & $O(n)$\\
+\textbf{AVL}           & $O(\log n)$ & $O(\log n)$ & $O(\log n)$ & $O(\log n)$ & $O(\log n)$ & $O(\log n)^{\ddagger}$ & $O(n)$ & $O(n)$\\
+\textbf{Treap}         & $O(\log n)^{E}$ & $O(\log n)^{E}$ & $O(\log n)^{E}$ & $O(\log n)^{E}$ & $O(\log n)^{E}$ & $O(\log n)^{E}$ & $O(n)$ & $O(n)$\\
+Hash (înlănț.)         & $O(1)^{m}/O(n)^{w}$ & $O(1)^{m}$ & $O(1)^{m}$ & $O(n)$ & $O(n)$ & $O(n)$ & $O(n\log n)$ & $O(n{+}m)$\\
+Adresare directă       & $O(1)$ & $O(1)$ & $O(1)$ & $O(U)$ & $O(U)$ & $O(U)$ & $O(U)$ & $O(U)$\\
+Trie                   & $O(L)$ & $O(L)$ & $O(L)$ & --- & --- & --- & $O(\Sigma N)$ & $O(\Sigma N)$\\
+\bottomrule
+\end{tabularx}\\[1pt]
+{\scriptsize $^{*}$la final/amortizat \;$^{\dagger}$cu pointer la poziție \;$^{\ddagger}$dacă nodurile rețin dim.\ subarborelui \;$^{E}$așteptat \;$^{m}$mediu, $^{w}$worst \;$U$=univers, $L$=lung.\ cuvânt, $\Sigma$=alfabet, $N$=nr.\ caractere.}
+
+\subsection{Cozi de priorități (heap-uri)}
+\noindent\footnotesize
+\begin{tabularx}{\textwidth}{@{}l*{7}{C}@{}}
+\toprule
+\textbf{Heap} & \textbf{Find-Min} & \textbf{Insert} & \textbf{Extract-Min} & \textbf{Decr.-Key} & \textbf{Reuniune} & \textbf{Build} & \textbf{Mem.}\\
+\midrule
+Binar     & $O(1)$ & $O(\log n)$ & $O(\log n)$ & $O(\log n)$ & $O(n)$ & $O(n)$ & $O(n)$\\
+Binomial  & $O(1)$ & $O(1)$am/$O(\log n)$ & $O(\log n)$ & $O(\log n)$ & $O(\log n)$ & $O(n)$ & $O(n)$\\
+Fibonacci & $O(1)$ & $O(1)$ & $O(\log n)$am & $O(1)$am & $O(1)$ & $O(n)$ & $O(n)$\\
+\bottomrule
+\end{tabularx}\\[1pt]
+{\scriptsize „am” = amortizat. Căutare element arbitrar: $O(n)$. Build prin inserări: $O(n\log n)$; prin \textit{heapify}: $\boxed{O(n)}$. Dijkstra: binar $O(m\log n)$, Fibonacci $O(m+n\log n)$.}
+
+\subsection{Interogări pe interval (vector) \;|\; pe arbore (LCA/RMQ)}
+\noindent\footnotesize
+\begin{minipage}[t]{0.59\textwidth}
+\begin{tabularx}{\linewidth}{@{}lCCCc@{}}
+\toprule
+\textbf{Structură} & \textbf{Build} & \textbf{Upd.\ pct} & \textbf{Query} & \textbf{Upd.\ int.}\\
+\midrule
+AINT (segment tree) & $O(n)$ & $O(\log n)$ & $O(\log n)$ & $O(\log n)^{l}$\\
+Fenwick (BIT) & $O(n)$ & $O(\log n)$ & $O(\log n)$ & $O(\log n)$\\
+Sparse Table & $O(n\log n)$ & --- & $\boxed{O(1)}$ & ---\\
+Batog $\sqrt n$ & $O(n)$ & $O(1)$/$O(\sqrt n)$ & $O(\sqrt n)$ & $O(\sqrt n)$\\
+Sume parțiale & $O(n)$ & --- & $O(1)$ & ---\\
+\bottomrule
+\end{tabularx}\\
+{\scriptsize $^{l}$cu lazy. Sparse Table: $O(1)$ doar idempotent (min/max/gcd), NU sumă. Mem.: AINT/BIT/Batog $O(n)$; Sparse $O(n\log n)$.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.39\textwidth}
+\begin{tabularx}{\linewidth}{@{}lCC@{}}
+\toprule
+\textbf{Metodă} & \textbf{Preproc.} & \textbf{Query}\\
+\midrule
+LCA bin.\ lifting & $n\log n$ & $\log n$\\
+LCA Euler+Sparse & $n\log n$ & $1$\\
+LA / $k$-strămoș & $n\log n$ & $\log n$\\
+LA sqrt & $n$ & $\sqrt n$\\
+RMQ Sparse & $n\log n$ & $1$\\
+\bottomrule
+\end{tabularx}\\
+{\scriptsize Toate cu $O(\cdot)$. Mem.\ bin.\ lifting/Euler: $O(n\log n)$.}
+\end{minipage}
+
+\subsection{Sortări}
+\noindent\footnotesize
+\begin{tabularx}{\textwidth}{@{}lXXl@{}}
+\toprule
+\textbf{Algoritm} & \textbf{Timp (mediu / worst)} & \textbf{Spațiu} & \textbf{Proprietăți}\\
+\midrule
+Counting Sort & $O(n+\max)$ / $O(n+\max)$ & $O(\max)$ & stabil, fără comparații\\
+Radix Sort & $O(d(n+b))$ / $O(d(n+b))$ & $O(n+b)$ & stabil, numere mari/șiruri\\
+Bucket Sort & $O(n+k)$ / $O(n^2)$ & $O(n+k)$ & stabil, distrib.\ uniformă\\
+Quick Sort & $O(n\log n)$ / $O(n^2)$ & $O(\log n)$ & in-place, instabil\\
+Merge Sort & $O(n\log n)$ / $O(n\log n)$ & $O(n)$ & stabil, NU in-place\\
+Heap Sort & $O(n\log n)$ / $O(n\log n)$ & $O(1)$ & in-place, instabil\\
+Insertion/Selection/Bubble & $O(n^2)$ / $O(n^2)$ & $O(1)$ & elementari\\
+Shell Sort & $\sim O(n^{1.5})$ & $O(1)$ & generalizare insertion\\
+\bottomrule
+\end{tabularx}\\[1pt]
+{\scriptsize \textbf{Limita inferioară} comparații: $\Omega(n\log n)$. Intro=Quick+Heap+Insertion; Tim=Merge+Insertion. \textbf{Stabili}: Counting, Radix, Bucket, Merge, Insertion, Bubble. \textbf{In-place}: Quick, Heap, Insertion, Selection, Bubble.}
+
+% =====================================================================
+\section{Formule de numărare — orice întrebare „câte\dots?”}
+
+\subsection{Identități valabile în ORICE arbore}
+\begin{itemize}
+\item Nr.\ \textbf{muchii} $=n-1$. Suma numărului de fii peste toate nodurile $=n-1$ (orice nod $\ne$ rădăcină e fiul cuiva).
+\item Nr.\ de \textbf{legături NULL} (poziții libere de fiu): arbore $k$-ar cu $n$ noduri $\Rightarrow (k-1)n+1$; \;binar $\Rightarrow n+1$.
+\item Într-un arbore \textbf{binar}: $\#$frunze $=\#$(noduri cu 2 fii)$+1$, adică $\boxed{n_0=n_2+1}$ (unde $n_0,n_1,n_2$ = noduri cu $0/1/2$ fii; $n=n_0+n_1+n_2$).
+\end{itemize}
+
+\subsection{Arbore $k$-ar PLIN (fiecare nod intern are exact $k$ fii)}
+$n=I+L$ (interne $+$ frunze); nr.\ total de fii $=k\cdot I=n-1$.
+\begin{itemize}
+\item \textbf{Noduri interne}: $\boxed{\,I=\dfrac{n-1}{k}\,}$. \quad \textbf{Frunze}: $L=n-I=\dfrac{(k-1)n+1}{k}$. \quad Relație: $L=(k-1)I+1$.
+\item Binar ($k{=}2$): $I=\frac{n-1}{2}$, $L=\frac{n+1}{2}$. \;\;Cuaternar ($k{=}4$): $I=\frac{n-1}{4}$. \;\;Cvinar ($k{=}5$): $I=\frac{n-1}{5}$.
+\item Invers (dacă știi nr.\ de frunze $L$): $I=\dfrac{L-1}{k-1}$, \; $n=\dfrac{kL-1}{k-1}$.
+\end{itemize}
+
+\subsection{Înălțime $\leftrightarrow$ număr de noduri}
+\begin{itemize}
+\item Arbore \textbf{binar} înălțime $h$ (rădăcina nivel $0$): noduri $\in[\,h+1,\ 2^{h+1}-1\,]$; nivelul $i$ are $\le 2^i$ noduri; frunze $\le 2^h$.
+\item Arbore \textbf{$k$-ar} înălțime $h$: noduri $\in\!\big[\,h+1,\ \frac{k^{h+1}-1}{k-1}\,\big]$; nivelul $i$ are $\le k^i$ noduri; frunze $\le k^h$.
+\item Arbore \textbf{cvinar} ($k{=}5$) înălțime $k$: max $=\frac{5^{k+1}-1}{4}$.
+\item Înălțime \textbf{minimă} pt.\ $n$ noduri: binar $\lfloor\log_2 n\rfloor$, $k$-ar $\approx\log_k n$. \;Înălțime \textbf{maximă} (lanț): $n-1$.
+\end{itemize}
+
+\subsection{Arbori PERFECȚI / COMPLEȚI}
+\begin{itemize}
+\item Perfect \textbf{binar} înălțime $h$: $2^{h+1}-1$ noduri, $2^h$ frunze, $2^h-1$ interne.
+\item Perfect \textbf{$k$-ar} înălțime $h$: $\frac{k^{h+1}-1}{k-1}$ noduri, $k^h$ frunze.
+\item \textbf{Complet} (heap) cu $n$ noduri: frunze $=\lceil n/2\rceil$, interne $=\lfloor n/2\rfloor$, înălțime $=\lfloor\log_2 n\rfloor$; ultimul nivel are $n-(2^{\lfloor\log_2 n\rfloor}-1)$ noduri.
+\end{itemize}
+
+\subsection{Numărarea formelor distincte}
+\begin{itemize}
+\item Nr.\ de \textbf{forme} de arbori binari $=$ nr.\ de \textbf{BST distincte} cu $n$ chei $=C_n=\frac{1}{n+1}\binom{2n}{n}$. \;$C_0..C_8=1,1,2,\,5,\,\boxed{14},\,42,\,132,\,429,\,1430$.
+\item Nr.\ de \textbf{ordini de inserare} într-un BST $=n!$ (multe ordini $\to$ același arbore).
+\item Segment tree (AINT) pe $n$ elemente: vector de $\boxed{4n}$ celule; $\sim2n$ noduri active.
+\end{itemize}
+
+\subsection{„În câte poziții poate fi al $m$-lea cel mai mare/mic?” (regula generală)}
+Cheia: într-un heap, \textbf{toți strămoșii} unui nod sunt în „direcția vârfului”, iar \textbf{toți descendenții} în direcția opusă. Deci:
+\begin{itemize}
+\item \textbf{Al $m$-lea cel mai MARE într-un MAX-heap} (și al $m$-lea cel mai mic într-un min-heap): toți cei mai mari ca el îi sunt strămoși $\Rightarrow$ adâncime $\le m-1$ $\Rightarrow$ \emph{în primele $m$ niveluri}. \;Cel mai mare $=1$ poz.\ (rădăcina); al 2-lea $=2$ (copiii rădăcinii); al 3-lea (max-heap, $n\ge7$) $=6$ poz.\ (adâncime $1$ sau $2$, fără rădăcină).
+\item \textbf{Al $m$-lea cel mai MARE într-un MIN-heap} (și al $m$-lea cel mai mic într-un max-heap): toți cei mai mari ca el îi sunt \emph{descendenți} $\Rightarrow$ nod cu \emph{$\le m-1$ descendenți}. \;$m{=}1$ (maxim): orice frunză $\Rightarrow\lceil n/2\rceil$ poz.\ ; $m{=}2$: tot frunzele.
+\end{itemize}
+\textbf{Exemple din modele:} \;min-heap perfect $255$: al 2-lea cel mai mare $=$ frunze $=2^7=\boxed{128}$; \;al \emph{4-lea} cel mai mare $=$ noduri cu $\le3$ descendenți $=$ frunze$(128)+$ nivelul $h{-}1\,(64)=\boxed{192}$. \;Max-heap $128$: al 2-lea cel mai \emph{mic} $=$ frunze $=\lceil128/2\rceil=\boxed{64}$. \;Max-heap $80$: minimul $=$ frunze $=\lceil80/2\rceil=\boxed{40}$.
+
+\subsection{Diferența de adâncimi între frunze (atenție la tipul arborelui!)}
+\begin{itemize}
+\item Arbore binar \textbf{complet} / \textbf{heap}: toate frunzele pe ultimele $\le2$ niveluri $\Rightarrow$ diferență $\boxed{\le1}$.
+\item \textbf{AVL}: $\boxed{O(\log n)}$ (drum lung $\approx1.44\log n$, scurt $\ge h/2$).
+\item \textbf{Skip list}: nodurile sunt pe „niveluri” probabilistice; diferența de niveluri poate fi $\boxed{O(\log n)}$ (sau, fără limită garantată, până la nr.\ de niveluri).
+\item Arbore binar oarecare: până la $n-1$ (lanț).
+\end{itemize}
+Nr.\ mediu de schimbări ale minimului la $n$ inserări în BST aleator $=H_n=\ln n+O(1)=O(\log n)$.
+
+% =====================================================================
+\section{Heap-uri — toate tipurile (cod + desene)}
+\subsection{Heap binar: reprezentare \& operații}
+Vector, indici 0-based: fiu stâng $=2i{+}1$, fiu drept $=2i{+}2$, tată $=\lfloor(i{-}1)/2\rfloor$.
+\begin{lstlisting}[style=art]
+ idx:  0  1  2  3  4  5     MIN-HEAP:               4(0)
+ val:  4  7 25 13 18 30                           /      \
+                                               7(1)      25(2)
+ tata(4)=(4-1)/2=1  fii(1)=3,4                /   \       /
+ fii(2)=5,6 (6 lipseste)                   13(3) 18(4)  30(5)
+\end{lstlisting}
+\begin{lstlisting}[style=cpp]
+void urca(int i){                          // dupa ce am pus x la final (poz i)
+  while(i>0 && h[(i-1)/2] > h[i]){ swap(h[i], h[(i-1)/2]); i=(i-1)/2; } }
+void coboara(int i){ int n=h.size();
+  while(true){ int st=2*i+1, dr=2*i+2, mic=i;
+    if(st<n && h[st]<h[mic]) mic=st;
+    if(dr<n && h[dr]<h[mic]) mic=dr;
+    if(mic==i) break; swap(h[i],h[mic]); i=mic; } }
+void push(int x){ h.push_back(x); urca(h.size()-1); }
+int  popMin(){ int r=h[0]; h[0]=h.back(); h.pop_back(); if(!h.empty()) coboara(0); return r; }
+void stergeIndex(int i){ h[i]=h.back(); h.pop_back();        // sterge dupa index
+  if(i<(int)h.size()){ coboara(i); urca(i); } }              // poate trebui SI sus SI jos
+void heapify(){ for(int i=h.size()/2-1; i>=0; i--) coboara(i); }   // build O(n)
+\end{lstlisting}
+\textbf{Heapify $O(n)$:} de la ultimul nod intern $\lfloor n/2\rfloor{-}1$ spre $0$; cost $\sum_h \frac{n}{2^{h+1}}O(h)=O(n)$. \;\textbf{Lazy deletion:} marchezi, scoți efectiv la vârf (căutare $O(n)$).
+
+\subsection{Heap binomial}
+$B_k$: $\boxed{2^k}$ noduri, înălțime $k$, rădăcina grad $k$, $\binom{k}{i}$ noduri pe nivelul $i$; $B_k$ = doi $B_{k-1}$. Heap binomial cu $n$ noduri $\equiv$ binarul lui $n$.
+\begin{lstlisting}[style=art]
+ B0: o   B1: o    B2:   o       REUNIUNE (adunare binara, O(log n)): B_k+B_k -> B_{k+1}
+         |       / \             o   o         o      radacina MAI MICA ramane sus
+         o      o   o            | + |  ===>  / \      (proprietate min-heap)
+                |                o   o       o   o
+                o                            |
+                                             o
+\end{lstlisting}
+\textbf{Insert} = $B_0$ + reuniune ($O(1)$ am.). \textbf{Find-min} $O(1)$ (pointer). \textbf{Extract-min}: minimul e o \emph{rădăcină}; o scoți, copiii formează un heap pe care îl \emph{reunești} cu restul ($O(\log n)$).
+
+\subsection{Heap Fibonacci}
+Listă dublu înlănțuită de rădăcini + pointer \texttt{min} (arbori min-heap, nu neapărat binomiali).
+\begin{itemize}
+\item \key{Insert} $O(1)$: arbore cu 1 nod în lista de rădăcini, actualizezi \texttt{min}. Fără consolidare.
+\item \key{Reuniune} $O(1)$: concatenezi listele de rădăcini.
+\item \key{Decrease-key} $O(1)$am: tai nodul, îl muți la rădăcini; dacă tatăl era deja \emph{marcat}, îl tai și pe el — \emph{cascading cuts}.
+\item \key{Extract-min} $O(\log n)$am: scoți \texttt{min}, copiii devin rădăcini, apoi \key{consolidezi} (unești arbori de același grad).
+\end{itemize}
+
+\subsection{Coduri Huffman}
+Cod \key{prefix} (niciun cod nu e prefixul altuia $\Rightarrow$ decodare unică). \key{Greedy}: cu un heap, extragi repetat cele mai mici 2 frecvențe, le unești (sumă), reintroduci. Arborele optim e \key{plin}. Codul NU e unic. Lungime $=\sum f_i\cdot\text{adânc}(i)$. (Identic cu interclasarea optimală a $k$ șiruri.)
+
+% =====================================================================
+\section{AVL — cod rotații, inserare, ștergere, desene}
+Invariant: $|h_{st}-h_{dr}|\le1$ în orice nod. $BF=h_{dr}-h_{st}\in\{-1,0,1\}$. Înălțime $\le1.44\log_2 n$.
+\begin{lstlisting}[style=art]
+  ROTATIE DREAPTA rotR(y)             ROTATIE STANGA rotL(x)
+       y                x                x                y
+      / \             /   \             / \             /   \
+     x  T3  ====>    T1    y           T1  y   ====>   x    T3
+    / \                   / \             / \         / \
+  T1  T2                 T2 T3          T2 T3        T1 T2
+\end{lstlisting}
+\begin{lstlisting}[style=cpp]
+int H(Node* t){ return t? t->h : 0; }
+void upd(Node* t){ t->h = 1 + max(H(t->l), H(t->r)); }
+int  bf(Node* t){ return H(t->r) - H(t->l); }                 // = h_dr - h_st
+Node* rotR(Node* y){ Node* x=y->l; y->l=x->r; x->r=y; upd(y); upd(x); return x; }
+Node* rotL(Node* x){ Node* y=x->r; x->r=y->l; y->l=x; upd(x); upd(y); return y; }
+\end{lstlisting}
+\textbf{Cele 4 cazuri} (desen LL și LR; RR/RL simetrice):
+\begin{lstlisting}[style=art]
+ LL: bf<-1, inserat in stanga fiului stang  => 1x rotR(z)
+       z                  y           LR: bf<-1, inserat in dreapta fiului stang
+      / \               /   \             => rotL(z->l) APOI rotR(z)
+     y  T4  -rotR(z)->  x    z          z          z              x
+    / \                /\   /\         / \        / \           /   \
+   x  T3              T1 T2 T3 T4      y  T4 ->    x  T4 ->     y     z
+  / \                                / \         / \          /\    /\
+ T1 T2                              T1  x       y  T3        T1 T2  T3 T4
+                                       / \     / \
+                                     T2  T3   T1 T2
+ RR = simetric LL (1x rotL(z));  RL = simetric LR (rotR(z->r) apoi rotL(z)).
+\end{lstlisting}
+\subsection{Inserare AVL (recursiv, max o rotație)}
+\begin{lstlisting}[style=cpp]
+Node* insert(Node* t, int key){
+  if(!t) return newNode(key);                 // frunza noua, h=1
+  if(key < t->key)      t->l = insert(t->l, key);
+  else if(key > t->key) t->r = insert(t->r, key);
+  else return t;                              // duplicat: ignor
+  upd(t); int b = bf(t);
+  if(b < -1 && key < t->l->key) return rotR(t);                       // LL
+  if(b < -1 && key > t->l->key){ t->l = rotL(t->l); return rotR(t); } // LR
+  if(b >  1 && key > t->r->key) return rotL(t);                       // RR
+  if(b >  1 && key < t->r->key){ t->r = rotR(t->r); return rotL(t); } // RL
+  return t;
+}
+\end{lstlisting}
+\subsection{Ștergere AVL (3 cazuri + reechilibrare în sus)}
+\begin{lstlisting}[style=cpp]
+Node* minNode(Node* t){ while(t->l) t=t->l; return t; }
+Node* erase(Node* t, int key){
+  if(!t) return nullptr;
+  if(key < t->key)      t->l = erase(t->l, key);
+  else if(key > t->key) t->r = erase(t->r, key);
+  else {                                         // gasit
+    if(!t->l || !t->r){ Node* c = t->l ? t->l : t->r; delete t; t = c; }  // 0/1 fiu
+    else { Node* s = minNode(t->r); t->key = s->key; t->r = erase(t->r, s->key); } // 2 fii
+  }
+  if(!t) return nullptr;
+  upd(t); int b = bf(t);                         // reechilibrare (BF al fiului)
+  if(b < -1 && bf(t->l) <= 0) return rotR(t);                          // LL
+  if(b < -1 && bf(t->l) >  0){ t->l = rotL(t->l); return rotR(t); }    // LR
+  if(b >  1 && bf(t->r) >= 0) return rotL(t);                          // RR
+  if(b >  1 && bf(t->r) <  0){ t->r = rotR(t->r); return rotL(t); }    // RL
+  return t;
+}
+\end{lstlisting}
+Insert $1,2,3\Rightarrow$ RR $\Rightarrow$ rădăcina $2$; \;$3,2,1\Rightarrow$ LL $\Rightarrow$ $2$; \;$1,3,2\Rightarrow$ RL $\Rightarrow$ $2$. La inserare \emph{cel mult o} rotație; la ștergere până la $O(\log n)$.
+
+% =====================================================================
+\section{Treap — cod rotații, inserare, ștergere, split/merge}
+Nod $=(X\text{ cheie},\ Y\text{ prioritate aleatoare})$: \key{BST} pe $X$ + \key{max-heap} pe $Y$ $\Rightarrow$ înălțime $O(\log n)$ așteptat.
+\begin{lstlisting}[style=art]
+ (cheie,prio):              insert (5,99) -- prioritate mare urca prin rotatii:
+       (8,80)                    (8,80)             (5,99)
+      /     \      insert        /                 /     \
+  (3,40)  (15,60)  (5,99)    (5,99)      ==>    (3,40)  (8,80)
+                              /                            \
+                          (3,40)                         (15,60)
+\end{lstlisting}
+\begin{lstlisting}[style=cpp]
+struct Node{ int key, pr; Node *l=0,*r=0; };          // pr = rand()
+Node* rotR(Node* y){ Node* x=y->l; y->l=x->r; x->r=y; return x; }
+Node* rotL(Node* x){ Node* y=x->r; x->r=y->l; y->l=x; return y; }
+Node* insert(Node* t, int key){
+  if(!t) return new Node{key, rand(), 0, 0};
+  if(key < t->key){ t->l = insert(t->l, key); if(t->l->pr > t->pr) t = rotR(t); }
+  else            { t->r = insert(t->r, key); if(t->r->pr > t->pr) t = rotL(t); }
+  return t;
+}
+Node* erase(Node* t, int key){
+  if(!t) return nullptr;
+  if(key < t->key)      t->l = erase(t->l, key);
+  else if(key > t->key) t->r = erase(t->r, key);
+  else { if(!t->l) return t->r; if(!t->r) return t->l;         // 0/1 fiu
+    if(t->l->pr > t->r->pr){ t = rotR(t); t->r = erase(t->r, key); }   // coboara nodul
+    else                   { t = rotL(t); t->l = erase(t->l, key); } } // prin rotatii
+  return t;
+}
+// SPLIT/MERGE (alternativa; permit operatii pe intervale: sume, cmmdc, inversari)
+void split(Node* t, int key, Node*& L, Node*& R){            // L: chei<key, R: chei>=key
+  if(!t){ L=R=nullptr; return; }
+  if(t->key < key){ split(t->r, key, t->r, R); L=t; }
+  else            { split(t->l, key, L, t->l); R=t; } }
+Node* merge(Node* L, Node* R){                              // toate cheile L < cheile R
+  if(!L||!R) return L?L:R;
+  if(L->pr > R->pr){ L->r = merge(L->r, R); return L; }
+  else             { R->l = merge(L, R->l); return R; } }
+\end{lstlisting}
+\textbf{Examen:} la Treap se cere de regulă \emph{doar inserarea}. Rădăcina are mereu prioritatea maximă; căutarea = identică cu BST.
+
+% =====================================================================
+\section{BST, AINT, Fenwick, Sparse Table, LCA, Trie, Hashing (cod)}
+\subsection{BST — inserare, succesor, ștergere}
+\begin{lstlisting}[style=cpp]
+Node* insert(Node* t,int k){ if(!t) return newNode(k);
+  if(k<t->key) t->l=insert(t->l,k); else if(k>t->key) t->r=insert(t->r,k); return t; }
+Node* succ(Node* t,int k){ Node* res=0;                  // cel mai mic element > k
+  while(t){ if(t->key>k){ res=t; t=t->l; } else t=t->r; } return res; }
+// stergere: 0 fii -> elimini; 1 fiu -> legi tatal de fiu; 2 fii -> pui succesorul (min dreapta)
+\end{lstlisting}
+Inordine (SRD) $=$ vector sortat. Succesorul unui nod cu 2 fii \emph{nu are fiu stâng}.
+
+\subsection{AINT — build, query, update + lazy (= rezolvarea P5.4)}
+Nod $p=[L,R]$: fiii $2p=[L,m]$, $2p{+}1=[m{+}1,R]$, $m=\frac{L+R}2$. Vector $4n$.
+\begin{lstlisting}[style=cpp]
+int t[4*N], lazy[4*N];
+void build(int p,int L,int R,int* a){ if(L==R){ t[p]=a[L]; return; }
+  int m=(L+R)/2; build(2*p,L,m,a); build(2*p+1,m+1,R,a); t[p]=min(t[2*p],t[2*p+1]); }
+int query(int p,int L,int R,int l,int r){              // minim pe [l,r]
+  if(r<L || R<l) return INF;                           // disjunct
+  if(l<=L && R<=r) return t[p];                        // complet inclus
+  push(p); int m=(L+R)/2; return min(query(2*p,L,m,l,r), query(2*p+1,m+1,R,l,r)); }
+void push(int p){ for(int c:{2*p,2*p+1}){ t[c]+=lazy[p]; lazy[c]+=lazy[p]; } lazy[p]=0; }
+void update(int p,int L,int R,int l,int r,int x){      // ADD x pe [l,r]
+  if(r<L || R<l) return;
+  if(l<=L && R<=r){ t[p]+=x; lazy[p]+=x; return; }
+  push(p); int m=(L+R)/2; update(2*p,L,m,l,r,x); update(2*p+1,m+1,R,l,r,x);
+  t[p]=min(t[2*p], t[2*p+1]); }
+\end{lstlisting}
+Query/Update ating $\le4\log n$ noduri. Sortare cu AINT: extragi repetat minimul $\Rightarrow O(n\log n)$.
+
+\subsection{Fenwick (BIT) — sume cu update punctual}
+\begin{lstlisting}[style=cpp]
+int bit[N+1];
+void upd(int i,int x){ for(; i<=n; i+=i&(-i)) bit[i]+=x; }            // add x la poz i
+int  qry(int i){ int s=0; for(; i>0; i-=i&(-i)) s+=bit[i]; return s; } // suma [1..i]
+// suma [l,r] = qry(r)-qry(l-1).  i&(-i) = ultimul bit 1 (LSB).
+\end{lstlisting}
+
+\subsection{RMQ Sparse Table + Batog}
+\begin{lstlisting}[style=cpp]
+for(int i=0;i<n;i++) sp[0][i]=a[i];                          // sp[k][i]=min pe [i,i+2^k-1]
+for(int k=1;(1<<k)<=n;k++) for(int i=0; i+(1<<k)<=n; i++)
+  sp[k][i] = min(sp[k-1][i], sp[k-1][i + (1<<(k-1))]);       // build O(n log n)
+int rmq(int l,int r){ int k=log2(r-l+1); return min(sp[k][l], sp[k][r-(1<<k)+1]); } // O(1)
+// suprapunerea celor 2 ferestre = OK la min/max/gcd (idempotent), GRESIT la suma!
+// Batog: blocuri L=sqrt(n); query [l,r] = capete partiale O(L) + blocuri intregi O(n/L).
+\end{lstlisting}
+
+\subsection{LCA + Binary Lifting (al $k$-lea strămoș)}
+\begin{lstlisting}[style=cpp]
+int up[LOG][N], dep[N];                       // up[0][v]=tata[v], dep[v] din dfs
+for(int k=1;k<LOG;k++) for(int v=0;v<n;v++)
+  up[k][v] = up[k-1][ up[k-1][v] ];           // stramos de 2^k = de doua ori 2^(k-1)
+int kth(int v,int k){ for(int j=0;j<LOG;j++) if(k&(1<<j)) v=up[j][v]; return v; }  // O(log n)
+int lca(int u,int v){
+  if(dep[u]<dep[v]) swap(u,v);
+  u = kth(u, dep[u]-dep[v]);                  // aceeasi adancime
+  if(u==v) return u;
+  for(int j=LOG-1;j>=0;j--) if(up[j][u]!=up[j][v]){ u=up[j][u]; v=up[j][v]; }
+  return up[0][u];
+}
+\end{lstlisting}
+\textbf{LCA $\to$ RMQ (Euler):} scrii nodul la fiecare trecere (vector Euler) + adâncimi + prima apariție; $\mathrm{LCA}(u,v)=$ nodul cu adâncimea minimă în Euler între $\mathrm{first}[u],\mathrm{first}[v]$ $\Rightarrow$ RMQ $O(1)$. \;\textbf{GCD pe drum:} $g[k][v]=\gcd$ pe drumul de $2^k$ (gcd e idempotent).
+
+\subsection{Trie + Hashing}
+\begin{lstlisting}[style=cpp]
+struct Nod{ Nod* nxt[26]={}; bool fin=false; };
+void insert(Nod* r, string s){ for(char c:s){ int x=c-'a';
+    if(!r->nxt[x]) r->nxt[x]=new Nod(); r=r->nxt[x]; } r->fin=true; }       // O(L)
+bool caut(Nod* r, string s){ for(char c:s){ int x=c-'a';
+    if(!r->nxt[x]) return false; r=r->nxt[x]; } return r->fin; }            // O(L)
+\end{lstlisting}
+\textbf{Hashing:} $h(x)=x\bmod p$ ($p$ prim). Înlănțuire: $O(1{+}\alpha)$, $\alpha=n/m$. Adresare deschisă: liniară $(h(x)+i)\bmod m$, dublă $(h_1(x)+i\,h_2(x))\bmod m$. Rabin--Karp: rolling hash $O(1)$/avans, worst $O(nm)$. Bloom: fals pozitiv da, negativ niciodată. Cuckoo: 2 funcții, $O(1)$ worst.
+
+% =====================================================================
+\section{Sortări — cod (partiție, interclasare, counting/radix)}
+\begin{lstlisting}[style=cpp]
+int partition(int a[],int lo,int hi){          // Lomuto, pivot = a[hi]
+  int p=a[hi], i=lo-1;
+  for(int j=lo;j<hi;j++) if(a[j]<p) swap(a[++i],a[j]);
+  swap(a[i+1],a[hi]); return i+1; }
+void quick(int a[],int lo,int hi){ if(lo<hi){ int p=partition(a,lo,hi);
+  quick(a,lo,p-1); quick(a,p+1,hi); } }
+void merge(int a[],int l,int m,int r){
+  vector<int> tmp; int i=l,j=m+1;
+  while(i<=m && j<=r) tmp.push_back(a[i]<=a[j]? a[i++] : a[j++]);   // <= => STABIL
+  while(i<=m) tmp.push_back(a[i++]); while(j<=r) tmp.push_back(a[j++]);
+  for(int k=l;k<=r;k++) a[k]=tmp[k-l]; }
+void counting(int a[],int n,int K){            // valori in [0,K]
+  vector<int> f(K+1,0); for(int i=0;i<n;i++) f[a[i]]++;
+  int idx=0; for(int v=0;v<=K;v++) while(f[v]--) a[idx++]=v; }      // O(n+K)
+\end{lstlisting}
+\textbf{Quick worst} $O(n^2)$ când pivotul e mereu extremul (vector sortat). \textbf{Radix}: counting sort stabil pe fiecare cifră, de la LSD; $O(d(n+b))$.
+
+% =====================================================================
+\section{Analiză amortizată, Master Theorem, demonstrații cheie}
+\begin{multicols}{2}
+\subsection{Analiză amortizată — 3 metode}
+\begin{itemize}
+\item \key{Agregat}: cost total al $n$ operații $/n$. (vector dublat: $n$ push-uri $=O(n)$ total $\Rightarrow O(1)$/op.)
+\item \key{Contabil (accounting)}: încarci operațiile ieftine cu „credit” care plătește pentru cele scumpe.
+\item \key{Potențial}: $\hat c_i=c_i+\Phi_i-\Phi_{i-1}$; $\sum\hat c_i\ge\sum c_i$ dacă $\Phi_n\ge\Phi_0$.
+\end{itemize}
+„$n$ op total $O(n)$” $\Rightarrow$ amortizat $O(1)$; o operație individuală poate fi între $O(1)$ și $O(n)$.
+
+\subsection{Master Theorem}
+$T(n)=a\,T(n/b)+f(n)$, $c=\log_b a$:
+\begin{itemize}
+\item $f=O(n^{c-\varepsilon})\Rightarrow T=\Theta(n^c)$.
+\item $f=\Theta(n^c)\Rightarrow T=\Theta(n^c\log n)$.
+\item $f=\Omega(n^{c+\varepsilon})\Rightarrow T=\Theta(f)$.
+\end{itemize}
+Ex: Merge $T=2T(n/2)+O(n)\Rightarrow\Theta(n\log n)$. \;Căutare binară $T=T(n/2)+O(1)\Rightarrow\Theta(\log n)$.
+\end{multicols}
+\subsection{Demonstrații cheie (de scris la examen)}
+\begin{itemize}
+\item \key{$\Omega(n\log n)$ pt.\ sortări:} arborele de decizie are $n!$ frunze (o permutare $=$ o frunză) $\Rightarrow$ înălțime $\ge\log_2(n!)=\Theta(n\log n)$ (Stirling).
+\item \key{Heapify $=O(n)$:} un nod la înălțime $h$ coboară $\le h$; sunt $\le\lceil n/2^{h+1}\rceil$ noduri la înălțime $h$ $\Rightarrow\sum_{h\ge0}\frac{n}{2^{h+1}}\cdot h=n\sum\frac{h}{2^{h+1}}=O(n)$ (jumătate sunt frunze, cost $0$).
+\item \key{Înălțime AVL $\le1.44\log_2 n$:} $N(h)=N(h{-}1)+N(h{-}2)+1$ (nr.\ minim de noduri) $=F_{h+3}-1$ (Fibonacci) $\Rightarrow h=O(\log n)$, constanta $\approx1.44$.
+\item \key{Succesorul unui nod cu 2 fii nu are fiu stâng:} e minimul subarborelui drept $\Rightarrow$ nu are nimic la stânga.
+\end{itemize}
+
+% =====================================================================
+\section{\textcolor{cmodel}{MODEL DE EXAMEN — toate problemele rezolvate}}
+
+\subsection{\mq{Partea 1.1} Min-heap: $I(13),I(7),I(25),I(4)$, del-min, $I(18),I(2),I(30),I(1)$, del-min, del-min}
+\begin{lstlisting}[style=art]
+ I(13)    : [13]
+ I(7)     : [7,13]                 (7<13 urca)
+ I(25)    : [7,13,25]
+ I(4)     : [4,7,25,13]            (4 urca peste 13, apoi peste 7)
+ del-min  : [7,13,25]              (scot 4; 13 in varf -> coboara -> 7 sus)
+ I(18)    : [7,13,25,18]
+ I(2)     : [2,7,25,18,13]         (2 urca peste 13, apoi peste 7)
+ I(30)    : [2,7,25,18,13,30]
+ I(1)     : [1,7,2,18,13,30,25]    (1 urca peste 25, apoi peste 2)
+ del-min  : [2,7,25,18,13,30]      (scot 1; 25 in varf -> coboara -> 2 sus)
+ del-min  : [7,13,25,18,30]        (scot 2; 30 in varf -> coboara: 7 sus, apoi 13)
+                7
+               / \           ARBORE FINAL
+             13   25
+             / \
+           18  30
+\end{lstlisting}
+
+\subsection{\mq{Partea 1.2} BST: $i(7),i(5),i(15),i(12),i(27),del(5),i(9),del(12),i(11),i(10),i(17),i(18),del(15)$}
+\begin{lstlisting}[style=art]
+ del(5): frunza -> o sterg.       del(12): 12 are doar fiul 9 -> 9 ii ia locul.
+ del(15): 15 are 2 fii -> succesor = min(subarbore drept) = 17;
+          17 il inlocuieste pe 15; apoi 17 (avea doar fiul drept 18) -> 18 ii ia locul.
+                7                          7
+                 \           ARBORE         \
+                 17          FINAL          17
+                /  \                       /  \
+               9    27                    9    27
+                \   /            (cheile in inordine: 7 9 10 11 17 18 27 = sortat)
+               11  18
+              /
+             10
+\end{lstlisting}
+
+\subsection{\mq{Partea 1.3} Hashing adresare liniară: $58,41,18,72,12,29,95,33,50,68,100$ în tabelă de $17$, $h(x)=x\bmod17$}
+\begin{lstlisting}[style=art]
+ 58%17=7 ->7   41%17=7 (ocup)->8   18%17=1 ->1   72%17=4 ->4   12%17=12 ->12
+ 29%17=12(ocup)->13  95%17=10 ->10  33%17=16 ->16
+ 50%17=16 (ocup, wrap)->0    68%17=0 (ocup)->1(ocup)->2    100%17=15 ->15
+ idx :  0   1   2   3   4   5   6   7   8   9  10  11  12  13  14  15  16
+ val : 50  18  68  _   72  _   _  58  41   _  95   _  12  29   _ 100  33
+\end{lstlisting}
+
+\subsection{\mq{Partea 2} — cele 10 grile rezolvate}
+\begin{enumerate}
+\item \textbf{Noduri interne arbore cuaternar plin, $n$ noduri.} $4I=n-1\Rightarrow I=\frac{n-1}{4}$. \;\key{Răspuns: (n-1)/4}.
+\item \textbf{Câți BST din cheile $1,5,7,9$ (ordini diferite).} $C_4=14$. \;\key{Răspuns: 14}.
+\item \textbf{Vector pt.\ segment tree cu $n$ elemente.} $4n$. \;\key{Răspuns: $4n$}.
+\item \textbf{Construire segment tree de la zero (combine $O(1)$).} Vizitezi $\sim2n$ noduri o dată. \;\key{Răspuns: $O(n)$}.
+\item \textbf{Care permit push/insert în $O(1)$?} Stivă, Coadă, Heap Fibonacci (Treap/Heap binar sunt $O(\log n)$). \;\key{Răspuns: Stivă, Coadă, Heap Fibonacci}.
+\item \textbf{Căutare $342$ în BST $1..600$ — ce secvență NU poate apărea?} Tehnica $[lo,hi]$: la fiecare nod $v$, dacă $v\notin[lo,hi]$ e imposibil; $T<v\Rightarrow hi{=}v$, $T>v\Rightarrow lo{=}v$. Valide: \textbf{B} ($300{\to}450{\to}350{\to}330{\to}340{\to}341{\to}342$), \textbf{C} ($500{\to}400{\to}350{\to}325{\to}340{\to}342$). \;\key{Imposibile: A, D, E} (A: $450$ apare după ce $hi{=}400$; D: $310$ după ce $lo{=}325$; E: $425$ după ce $hi{=}350$).
+\item \textbf{Min-heap perfect, $255$ valori — în câte poziții poate fi al 2-lea cel mai mare?} E o frunză $\Rightarrow$ nr.\ frunze $=2^7=128$. \;\key{Răspuns: 128}.
+\item \textbf{Dif.\ max.\ de adâncimi a 2 frunze într-un AVL.} Lung $\approx1.44\log n$, scurt $\ge h/2$ $\Rightarrow$ diferență $O(\log n)$. \;\key{Răspuns: $O(\log n)$}.
+\item \textbf{Transformare vector $\to$ max-heap (heapify standard).} \key{Răspuns: $O(n)$}.
+\item \textbf{$n$ rulări costă total $O(n)$ — amortizat și maxim/rulare pot fi?} Amortizat $=O(n)/n=O(1)$; o rulare între $O(1)$ și $O(n)$. \;\key{Răspuns: „$O(1)$ și $O(1)$” \emph{și} „$O(1)$ și $O(n)$”} (a și b).
+\end{enumerate}
+
+\subsection{\mq{Partea 3} — construcții}
+\textbf{3.1 Heap binomial: insert $50,-12,23,7,19,0,41,-5$.} $8$ noduri $=1000_2\Rightarrow$ un singur $B_3$:
+\begin{lstlisting}[style=art]
+ -12  (B3)              (la fiecare insert: B0 nou + reuniuni in lant, ca un carry binar)
+  |-- -5   (B2)         dupa 8 inserari raman doi B2 (-12 si -5) -> se unesc in B3,
+  |    |-- 0  (B1)      radacina mai mica (-12) ramane sus.
+  |    |    |-- 19
+  |    |-- 41
+  |-- 7    (B1)
+  |    |-- 23
+  |-- 50
+\end{lstlisting}
+\textbf{3.2 Sparse Table (min) pentru $7\ 2\ 9\ 4\ 11\ 3\ -2\ 5\ 8$:}
+\begin{lstlisting}[style=art]
+ sp[0] (len 1):  7   2   9   4  11   3  -2   5   8
+ sp[1] (len 2):  2   2   4   4   3  -2  -2   5
+ sp[2] (len 4):  2   2   3  -2  -2  -2
+ sp[3] (len 8): -2  -2
+ ex: min[1,6] = min(sp[2][1], sp[2][3]) = min(2,-2) = -2   (ferestre de 4 suprapuse)
+\end{lstlisting}
+\textbf{3.3 Trie: algoritm, alge, arbore, arc, algoritmica, structura, student} (\texttt{*} = sfârșit de cuvânt):
+\begin{lstlisting}[style=art]
+ ROOT
+  |- a
+  |   |- l - g -+- e*                                  (alge)
+  |   |         +- o-r-i-t-m*  -> i-c-a*               (algoritm ; algoritmica)
+  |   +- r -+- b-o-r-e*                                (arbore)
+  |         +- c*                                      (arc)
+  +- s - t -+- r-u-c-t-u-r-a*                          (structura)
+            +- u-d-e-n-t*                              (student)
+\end{lstlisting}
+\textbf{3.4 Max-heap cu 12 noduri în care pe ultimul nivel apar $5,42,90$.} Ultimul nivel = frunze $\Rightarrow$ doar părintele fiecăreia trebuie $\ge$ ea; pune valori mari sus. Exemplu valid (vector 1-indexat):
+\begin{lstlisting}[style=art]
+ [100, 99,98, 97,96,95,94, 90,42,5,93,91]   (1-indexat)
+   ultimul nivel = poz 8..12: 90,42,5,93,91 -- contine 5,42,90
+   fiecare frunza <= parintele ei (poz4=97, poz5=96, poz6=95)  OK
+                 100
+               /     \              ex: 90 (poz8) are parinte 97 (poz4) >= 90  OK
+             99       98            5,42 au parinte 97/96  OK
+            /  \     /  \
+          97   96  95   94
+         /|    /|   |
+       90 42  5 93  91
+\end{lstlisting}
+\textbf{3.5 Skip List din $2{\to}8{\to}10{\to}11{\to}13{\to}19{\to}20{\to}22{\to}25{\to}30$, decizii $C\,P\,C\,C\,C\,P\,C\,P\,C\,P\,C\,P\,P\,C\,P\,C\,P\,C\,P$} ($C$=promovează, $P$=stop). Niveluri rezultate: $8\to4$ niv.; $2,10,11,13,20,22,25\to2$ niv.; $19,30\to1$ niv.
+\begin{lstlisting}[style=art]
+ L3: H---------------8
+ L2: H---------------8
+ L1: H--2-----8--10--11--13---------20--22--25
+ L0: H--2-----8--10--11--13--19--20--22--25--30
+ search(8) : L3 H->8  (gasit la nivelul 3)              -> drum: [L3] H,8
+ search(22): L3 H->8 |jos| L2 8 |jos| L1 8->10->11->13->20->22  (gasit la L1)
+\end{lstlisting}
+
+\subsection{\mq{Partea 4} — răspunsuri scurte, forme GENERALE (toate modelele)}
+\begin{itemize}
+\item \textbf{Heap binar înălțime $k$} (rădăcina la $0$): nr.\ \emph{minim} de noduri $=2^k$ (niveluri $0..k{-}1$ pline $+$ 1); \emph{maxim} $=2^{k+1}-1$ (perfect).
+\item \textbf{Arbore $k$-ar (ternar/cvinar) înălțime $k$}: nr.\ \emph{maxim} de noduri $=\frac{k^{k+1}-1}{k-1}$ (ternar: $\frac{3^{k+1}-1}{2}$; cvinar: $\frac{5^{k+1}-1}{4}$).
+\item \textbf{Tatăl unei frunze în BST}: minim \textbf{1} fiu, maxim \textbf{2}.
+\item \textbf{Succesorul / predecesorul unui nod cu 2 fii}: are \emph{maxim 1 fiu} (succ.\ $=$ min subarbore drept $\Rightarrow$ fără fiu stâng; pred.\ $=$ max subarbore stâng $\Rightarrow$ fără fiu drept).
+\item \textbf{Reuniune (merge)}: heap-uri \emph{binomiale} $\boxed{O(\log n)}$; \emph{binare} $\boxed{O(n)}$; \emph{Fibonacci} $\boxed{O(1)}$.
+\item \textbf{Max într-un min-heap (sau min într-un max-heap) în $O(\log n)$?} \textbf{NU} — e printre $\lceil n/2\rceil$ frunze $\Rightarrow O(n)$.
+\item \textbf{Verifici dacă $T$ e BST în $O(n)$?} \textbf{DA} — inordinea trebuie strict crescătoare (sau recursiv cu margini $[\min,\max]$).
+\item \textbf{Verifici dacă $T$ e heap în $O(n)$?} \textbf{DA} — fiecare nod vs.\ fiii săi.
+\item \textbf{Inordinea / postordinea unui max-heap dă șir sortat / descrescător?} \textbf{NU} — heap-ul nu e BST; nu există ordonare între frați.
+\item \textbf{AVL — câte rotații la un \emph{insert}?} cel mult \emph{o operație} (simplă SAU dublă; dubla $=2$ rotații elementare). La \emph{ștergere}: până la $O(\log n)$.
+\item \textbf{Delete-min amortizat într-un heap Fibonacci}: $\boxed{O(\log n)}$.
+\item \textbf{Rolling hash} la deplasarea ferestrei cu un caracter: $\boxed{O(1)}$.
+\item \textbf{Memorie Sparse Table} (RMQ pe $n$): $\boxed{O(n\log n)}$.
+\item \textbf{Sumă pe interval cu Sparse Table}: $\boxed{O(\log n)}$ (descompui în $O(\log n)$ blocuri disjuncte) — \emph{NU} $O(1)$, fiindcă suma nu e idempotentă.
+\item \textbf{Deque — inserare}: la capete $O(1)$; la mijloc $O(n)$.
+\item \textbf{Listă dublu înlănțuită — ștergere}: cu pointer la nod $O(1)$ (oriunde); fără pointer (trebuie găsit) $O(n)$.
+\item \textbf{Bubble Sort}: cel mai favorabil $O(n)$ (deja sortat, cu oprire timpurie); cel mai defavorabil $O(n^2)$.
+\item \textbf{Arbore binar, $n$ noduri, $k$ frunze}: noduri cu \emph{exact 1 fiu} $=n-2k+1$ (din $n_0=n_2+1$); nr.\ \emph{minim} de frunze $=1$ (lanț).
+\item \textbf{Nr.\ de arbori binari (BST) distincți cu 4 valori}: $C_4=14$.
+\end{itemize}
+
+% =====================================================================
+\section{\textcolor{cmodel}{Partea 5 — toate cele 20 de probleme (5 modele de examen)}}
+\subsection*{\textcolor{cmodel}{$\blacktriangleright$ Model IUNIE 2025}}
+
+\subsection{\mq{P5.1} Câte subsecvențe consecutive au lungimea strict $<$ maximul lor?}
+\textbf{Enunț:} vector $A[1..n]$ de naturale; numărăm subsecvențele de poziții consecutive $[i,j]$ cu $(j-i+1)<\max(A[i..j])$.
+
+\textbf{Idee — contribuția fiecărui element ca maxim (stivă monotonă), $O(n)$:}
+\begin{itemize}
+\item Pt.\ fiecare $k$, $A[k]$ e maximul \emph{strict} pe o fereastră maximală: $l=$ cel mai apropiat indice la stânga cu $A[l]\ge A[k]$; \;$r=$ cel mai apropiat la dreapta cu $A[r]>A[k]$. (La egalitate: $\ge$ la stânga, $>$ la dreapta $\Rightarrow$ fiecare subsecvență e numărată \emph{o singură dată}.)
+\item $A[k]$ e maximul subsecvențelor $[i,j]$ cu $l<i\le k\le j<r$. Fie $P=k-l$, $Q=r-k$ (nr.\ de alegeri pt.\ capătul stâng/drept). Cu $a=k-i\in[0,P{-}1]$ și $b=j-k\in[0,Q{-}1]$, lungimea $=a+b+1$.
+\item Condiția cerută: $a+b+1<A[k]\iff a+b\le A[k]-2=:S$.
+\end{itemize}
+\textbf{Numărarea perechilor} $(a,b)$ cu $0\le a\le P{-}1$, $0\le b\le Q{-}1$, $a+b\le S$ (puncte laticeale sub o dreaptă într-un dreptunghi), în $O(1)$ prin incluziune-excluziune:
+\[ \mathrm{cnt}(P,Q,S)=g(S)-g(S{-}P)-g(S{-}Q)+g(S{-}P{-}Q),\qquad g(s)=\begin{cases}\tfrac{(s+1)(s+2)}{2}&s\ge0\\[1pt]0&s<0\end{cases} \]
+\textbf{Răspuns} $=\sum_{k=1}^{n}\mathrm{cnt}(P_k,Q_k,A[k]-2)$. \quad \textbf{Complexitate} $\boxed{O(n)}$ (stivă monotonă pt.\ $l,r$ $+$ formula $O(1)$/element).
+
+\subsection{\mq{P5.2} Câte subsecvențe au suma $>0$?}
+\textbf{Enunț:} vector cu numere întregi; numărăm subsecvențele $[i{+}1,j]$ cu suma $>0$.
+
+\textbf{Soluție — sume parțiale $+$ numărare de perechi, $O(n\log n)$:}
+\begin{itemize}
+\item Definește $P[0]=0$, $P[j]=A[1]+\dots+A[j]$. Atunci $\mathrm{sum}(i{+}1,j)=P[j]-P[i]>0\iff P[i]<P[j]$, cu $0\le i<j\le n$.
+\item Deci numărăm perechile $(i,j)$, $i<j$, cu $P[i]<P[j]$: comprimi valorile $P$, parcurgi $j=0\dots n$, iar cu un \textbf{Fenwick} afli câte $P[i]$ (cu $i<j$) sunt $<P[j]$; apoi inserezi $P[j]$.
+\end{itemize}
+\begin{lstlisting}[style=cpp]
+// rang[j] = pozitia lui P[j] dupa compresie de coordonate (1..M)
+long long ans = 0;
+for(int j=0; j<=n; j++){ ans += qry(rang[j]-1); upd(rang[j], 1); }   // O(n log n)
+\end{lstlisting}
+\textbf{Alternativ:} un \emph{merge sort} care numără perechile necoborâtoare, tot $O(n\log n)$. \quad \textbf{Complexitate} $\boxed{O(n\log n)}$.
+
+\subsection{\mq{P5.3} CMMDC al valorilor de pe drumul $x\to y$ ($q$ interogări)}
+\textbf{Enunț:} arbore cu $n$ noduri, valori naturale nenule; pt.\ $q$ interogări $(x,y)$ se cere cmmdc-ul valorilor de pe cel mai scurt drum $x$--$y$.
+
+\textbf{Soluție — LCA + binary lifting cu agregare $\gcd$, $O((n+q)\log n)$:}
+\begin{itemize}
+\item DFS din rădăcină umple \texttt{par, dep, val}. Tabele: $\mathrm{up}[0][v]=\mathrm{par}[v]$, $g[0][v]=\mathrm{val}[v]$; pt.\ $j\ge1$: $\mathrm{up}[j][v]=\mathrm{up}[j{-}1][\mathrm{up}[j{-}1][v]]$ și $g[j][v]=\gcd\big(g[j{-}1][v],\,g[j{-}1][\mathrm{up}[j{-}1][v]]\big)$ ($=\gcd$ celor $2^j$ noduri de la $v$ în sus).
+\item Drumul $x$--$y$ $=$ (drum $x\to\mathrm{LCA}$) $\cup$ (drum $y\to\mathrm{LCA}$). $\gcd$ e \textbf{idempotent} $\Rightarrow$ LCA poate fi numărat de 2 ori fără probleme.
+\end{itemize}
+\begin{lstlisting}[style=cpp]
+int gcd_up(int v, int anc){               // gcd valorilor de la v pana la stramosul anc (inclusiv)
+  int res = val[v], d = dep[v] - dep[anc];
+  for(int j=0;j<LOG;j++) if(d&(1<<j)){ res = gcd(res, g[j][v]); v = up[j][v]; }
+  return gcd(res, val[anc]);
+}
+int query(int x, int y){ int L = lca(x,y); return gcd(gcd_up(x,L), gcd_up(y,L)); }
+\end{lstlisting}
+(\texttt{lca} și tabela \texttt{up} — vezi secțiunea \emph{LCA + Binary Lifting}.) \quad \textbf{Complexitate} $\boxed{O((n+q)\log n)}$.
+
+\subsection{\mq{P5.4} ADD $l\,r\,x$ și MIN $l\,r$ \;($n\le2{\cdot}10^5$, $|x|\le10^6$)}
+\textbf{Enunț:} $B[1..n]$ inițial $0$; $Q$ operații: \texttt{ADD l r x} (adaugă $x$ tuturor elementelor din $[l,r]$) și \texttt{MIN l r} (minimul curent din $[l,r]$).
+
+\textbf{Soluție — Arbore de intervale (AINT) cu lazy propagation, $O((n+Q)\log n)$, memorie $O(n)$:}
+\begin{itemize}
+\item Fiecare nod ține $\min$-ul subintervalului $+$ un $\mathrm{lazy}$ (adunare amânată asupra întregului subinterval).
+\item \texttt{ADD} pe un nod \emph{complet acoperit} de $[l,r]$: $t[p]\mathrel{+}=x$, $\mathrm{lazy}[p]\mathrel{+}=x$ (nu mai cobori). La traversarea unui nod cu $\mathrm{lazy}\ne0$: \texttt{push} (propagi adunarea la cei doi copii).
+\item \texttt{MIN}: query de minim standard, cu \texttt{push} înainte de a coborî (ca să nu pierzi adunările amânate).
+\item $B$ inițial $0$ $\Rightarrow$ build trivial. \textbf{Codul complet} e dat în secțiunea „AINT — build, query, update + lazy”.
+\end{itemize}
+\textbf{Complexitate} $\boxed{O((n+Q)\log n)}$, memorie $O(n)$ (vector $4n$).
+
+\subsection*{\textcolor{cmodel}{$\blacktriangleright$ Model IUNIE 2024}}
+\begin{description}[leftmargin=0pt,style=unboxed,itemsep=4pt]
+\item[{\mq{1. Reconstruiește permutarea} din $c[i]=$ nr.\ elemente \emph{înaintea} lui $i$ mai mici ca $P[i]$ (minim lexicografic).}]
+\textbf{$O(n\log n)$:} procesezi de la \emph{dreapta la stânga}, cu un \textbf{Fenwick de order-statistics} peste valorile $1..n$ disponibile. La poziția $i$: $P[i]=$ a $(c[i]{+}1)$-a cea mai mică valoare disponibilă (căutare binară pe Fenwick), apoi o elimini. (Elementele de la pozițiile $<i$ sunt exact valorile rămase $\Rightarrow c[i]=$ rangul$-1$.) Reconstrucția e \emph{unică}. \;Ex.\ $c=[0,1,1,0]\to[2,4,3,1]$.
+\item[{\mq{2. $q$ interogări:} e $S[i..j]$ corect parantezată?}]
+\textbf{$O(n)$ prep, $O(1)$/query:} sume prefix $pre[k]$ ($'(' {=}{+}1$, $')'{=}{-}1$). $S[i..j]$ corectă $\iff pre[j]=pre[i{-}1]$ (egal deschise/închise) \textbf{ȘI} $\min_{i\le k\le j}pre[k]\ge pre[i{-}1]$ (nu coboară sub nivelul de start). Range-min cu \textbf{Sparse Table}.
+\item[{\mq{3.} Pt.\ fiecare $i$, cel mai mic indice $j$ cu $A[j]<A[i]$.}]
+\textbf{$O(n\log n)$:} $\mathrm{prefMin}[k]=\min A[1..k]$ (ne-crescător) $\Rightarrow$ primul $j$ cu $\mathrm{prefMin}[j]<A[i]$ prin \emph{căutare binară} pe $\mathrm{prefMin}$. (Dacă $A[i]$ e minimul global la prima apariție $\Rightarrow$ nu există.)
+\item[{\mq{4.} Nr.\ tripletelor $(i,j,k)$, $i{<}j{<}k$, cu $A[i]{<}A[j]{<}A[k]$.}]
+\textbf{$O(n\log n)$:} pt.\ fiecare $j$: $\mathrm{st}[j]=\#\{i{<}j:A[i]{<}A[j]\}$ (Fenwick stânga$\to$dreapta), $\mathrm{dr}[j]=\#\{k{>}j:A[k]{>}A[j]\}$ (Fenwick dreapta$\to$stânga). Răspuns $=\sum_j \mathrm{st}[j]\cdot\mathrm{dr}[j]$.
+\end{description}
+
+\subsection*{\textcolor{cmodel}{$\blacktriangleright$ Model IULIE 2024}}
+\begin{description}[leftmargin=0pt,style=unboxed,itemsep=4pt]
+\item[\mq{26.} Subsecvențe cu lungimea $>$ \emph{minimul} lor.]
+\textbf{$O(n)$ (stivă monotonă, simetric cu iunie 2025 P5.1):} pt.\ fiecare $k$, fereastra $(l,r)$ în care $A[k]$ e \emph{minim strict}; $P=k{-}l$, $Q=r{-}k$. Subsecvențe cu $A[k]$ minim $=P\cdot Q$; cele cu lungime $\le A[k]$ $=\mathrm{cnt}(P,Q,A[k]{-}1)$ (formula de la P5.1). Răspuns $=\sum_k\big(P_kQ_k-\mathrm{cnt}(P_k,Q_k,A[k]{-}1)\big)$.
+\item[\mq{27.} Nr.\ subsecvențe cu cel puțin $X$ și cel mult $Y$ elemente distincte.]
+\textbf{$O(n)$:} $f(D)=$ nr.\ subsecvențe cu $\le D$ distincte (\emph{fereastră glisantă} cu doi pointeri). Răspuns $=f(Y)-f(X{-}1)$.
+\item[{\mq{28.} $q$ interogări: nr.\ inversiuni pe sufixul $[q_i,N]$.}]
+\textbf{$O((n{+}q)\log n)$:} precalculezi $f[i]=$ inversiuni în $[i,N]$ de la dreapta la stânga: $f[i]=f[i{+}1]+\#\{j{>}i:P[j]{<}P[i]\}$ (al doilea termen cu un Fenwick). Răspunzi în $O(1)$ ($=f[q_i]$).
+\item[\mq{29.} Cea mai lungă subsecvență contiguă comună a 2 șiruri] (carnavali/cascavale $\to$ aval).
+\textbf{Longest Common Substring, $O(nm)$:} $dp[i][j]=$ (dacă $s_1[i]{=}s_2[j]$) $dp[i{-}1][j{-}1]{+}1$, altfel $0$; răspuns $=\max dp$. (Sau hashing $+$ căutare binară pe lungime.)
+\end{description}
+
+\subsection*{\textcolor{cmodel}{$\blacktriangleright$ Model SEPTEMBRIE 2024}}
+\begin{description}[leftmargin=0pt,style=unboxed,itemsep=4pt]
+\item[\mq{26.} $S$ inițial vidă; ADD $x$, DEL $x$, MEDIAN.]
+\textbf{$O(Q\log n)$:} \textbf{Fenwick de order-statistics} pe valori (compresie de coordonate): ADD/DEL $=\mathrm{upd}(\pm1)$; MEDIAN $=$ al $\lceil\mathrm{sz}/2\rceil$-lea cel mai mic (căutare binară pe Fenwick). \;(Alt.: 2 heap-uri echilibrate — max-heap jos, min-heap sus — cu \emph{lazy deletion}.)
+\item[{\mq{27.} $V$ init.\ 0; U $l\,r\,t$: $V[l..r]{+}{=}t$; \;Q $x$: afișează $V[x]$.}]
+\textbf{$O((n{+}m)\log n)$:} update pe interval $+$ query punctual $\Rightarrow$ \textbf{Fenwick pe diferențe}: U $\to\mathrm{upd}(l,{+}t),\ \mathrm{upd}(r{+}1,{-}t)$; \;Q $\to V[x]=\mathrm{prefixSum}(x)$.
+\item[\mq{28.} Cea mai lungă subsecvență comună care e și palindrom] (cabac/abracadaba $\to$ aba).
+\textbf{DP 4D (Longest Common Palindromic Subsequence):} $dp[i][j][k][l]$ pe $s_1[i..j]$, $s_2[k..l]$: dacă $s_1[i]{=}s_1[j]{=}s_2[k]{=}s_2[l]\Rightarrow dp[i{+}1][j{-}1][k{+}1][l{-}1]{+}2$; altfel maxim peste mutarea capetelor. \;$\boxed{O(n^2m^2)}$ (pt.\ $n,m$ mici).
+\item[\mq{29.} Nr.\ subsecvențe de lungime \emph{exact} $k$ cu cel puțin un element par.]
+\textbf{$O(n)$:} total ferestre $=n{-}k{+}1$; scazi ferestrele \emph{numai-impare}: pt.\ fiecare rulare maximală de $L$ impare consecutive $\Rightarrow\max(0,L{-}k{+}1)$. Răspuns $=(n{-}k{+}1)-\sum\max(0,L{-}k{+}1)$.
+\end{description}
+
+\subsection*{\textcolor{cmodel}{$\blacktriangleright$ Model IULIE 2025}}
+\begin{description}[leftmargin=0pt,style=unboxed,itemsep=4pt]
+\item[\mq{1.} Flux: add $x$ (cu duplicate); kth $k$ (al $k$-lea cel mai mic).]
+\textbf{$O(M\log)$:} \textbf{Fenwick de order-statistics} pe valori: add $\to\mathrm{upd}(x,{+}1)$; kth $\to$ căutare binară pe Fenwick pt.\ a $k$-a cea mai mică. (Sau structură de order-statistics / 2 heap-uri.)
+\item[\mq{2.} Aria maximă a unui dreptunghi în histogramă] ($2\,1\,4\,5\,1\,3\,3\to8$).
+\textbf{$O(n)$ (stivă monotonă):} pt.\ fiecare bară $i$, prima bară mai mică la stânga ($l$) și la dreapta ($r$); aria $=h_i\cdot(r-l-1)$. Maxim peste toate.
+\item[\mq{26.} Cea mai lungă subsecvență contiguă corect parantezată] ($)()()) \to 4$).
+\textbf{$O(n)$ (stivă de indici):} pui $-1$ la bază; la $'('$ pui indicele; la $')'$ scoți; dacă stiva e goală pui indicele curent ca nouă bază, altfel răspuns $=\max(\text{răsp},\,i-\text{vârf})$. (Sau DP.)
+\item[{\mq{27.} I $p$ (incrementează), D $p$ (decrementează, $>0$), F $l\,r$ (nr.\ valori nenule în $[l,r]$).}]
+\textbf{$O((n{+}m)\log n)$:} \textbf{Fenwick} care ține $1$ dacă $A[p]{>}0$. I $p$: dacă $A[p]$ era $0\Rightarrow\mathrm{upd}(p,{+}1)$, apoi $A[p]{+}{+}$. D $p$: $A[p]{-}{-}$; dacă devine $0\Rightarrow\mathrm{upd}(p,{-}1)$. F $l\,r=\mathrm{qry}(r)-\mathrm{qry}(l{-}1)$.
+\end{description}
+
+\subsection{Tips \& tricks — ce structură pentru ce tipar}
+\begin{multicols}{2}\footnotesize
+\begin{itemize}
+\item min/max/gcd pe interval, fără update $\to$ \key{Sparse Table} $O(1)$.
+\item sumă pe interval imutabil $\to$ \key{sume parțiale} $O(1)$.
+\item update + query pe interval $\to$ \key{AINT (+ lazy)}.
+\item sume cu update punctual $\to$ \key{Fenwick}.
+\item drum în arbore (sum/min/gcd/dist) $\to$ \key{LCA + binary lifting}.
+\item al $k$-lea strămoș / „urcă $k$” $\to$ \key{binary lifting}.
+\item perechi/subsecv.\ cu condiție pe sumă $\to$ prefix + Fenwick/merge sort.
+\item subsecvențe cu max/min $\to$ \key{stivă monotonă}.
+\item „suma e pătrat perfect / pereche” $\to$ hash pe valori, $O(n\sqrt{\max})$.
+\item al $k$-lea din grup, multe grupuri $\to$ vectori de liste (NU matrice).
+\item interclasare optimală $k$ șiruri $\to$ heap greedy $O(n\log n)$; sortate $\to$ 2 cozi $O(n)$.
+\item „de câte ori se schimbă minimul” $\to H_n=O(\log n)$.
+\end{itemize}
+\end{multicols}
+
+% =====================================================================
+\section{\textcolor{cmodel}{Capcane frecvente (greșeli „de manual” la grile)}}
+\begin{multicols}{2}
+\begin{itemize}
+\item \key{Sparse Table} dă $O(1)$ \emph{doar} pentru min/max/gcd (idempotente). Pentru \textbf{sumă} suprapunerea dublează zona comună $\Rightarrow O(\log n)$ (sau sume parțiale).
+\item \key{Heapify} e $\boxed{O(n)}$, NU $O(n\log n)$.
+\item \key{Maximul} unui min-heap (sau minimul unui max-heap) NU se află în $O(\log n)$ — e o frunză $\Rightarrow O(n)$.
+\item \key{Inordinea} unui heap NU e sortată (heap-ul nu e BST; nu există ordine între frați).
+\item \key{BST neechilibrat}: operațiile sunt $O(n)$ în worst-case (lanț), NU $O(\log n)$ garantat. „Echilibrat” $=$ definiția AVL ($\le1$ diferență), nu „arată simetric”.
+\item \key{push/insert în $O(1)$}: doar \emph{Stivă, Coadă, Heap Fibonacci} (heap binar/binomial worst, Treap, AVL $=O(\log n)$).
+\item \key{delete-min / pop în $O(1)$}: doar Stivă/Coadă fac \emph{pop} în $O(1)$; \emph{niciun heap} nu face delete-\emph{min} în $O(1)$ (Fibonacci $=O(\log n)$ amortizat!).
+\item \key{Reuniunea} a 2 heap-uri binare $=O(n)$ (NU $O(\log n)$); binomiale $=O(\log n)$; Fibonacci $=O(1)$.
+\item \key{Diferența de adâncimi} a 2 frunze: arbore \emph{complet}/heap $\le1$; \emph{AVL} $O(\log n)$ — nu confunda!
+\item \key{Counting sort} $=O(n+\max)$: explodează dacă $\max$ e mare ($10^{18}$) $\Rightarrow$ folosește \emph{Radix} (baza $2^{16}$). Pt.\ $\max\le10^6$ și $n$ mare, Counting e excelent.
+\item \key{Quick sort} are worst-case $O(n^2)$ (pivot prost pe vector sortat); \emph{Merge} NU e in-place ($O(n)$ memorie), \emph{Quick} e in-place.
+\item \key{Amortizat $O(1)$} NU înseamnă fiecare operație $O(1)$ — una poate fi $O(n)$. Dacă $n$ rulări costă $O(n^2)$ total $\Rightarrow$ amortizat $O(n)$ (NU $O(1)$).
+\item \key{Adresare directă} $=O(1)$, dar memorie $O(\text{univers})$ — inutilizabilă pt.\ valori mari / cuvinte.
+\item \key{Succesorul} unui nod cu 2 fii are \emph{maxim 1 fiu} (nu are fiu stâng).
+\item \key{Cod prefix optim} $\Rightarrow$ arborele e \emph{plin} (intern $=2$ fii); unul neplin nu poate fi optim.
+\item \key{Înălțime minimă} a unui BST cu $n$ noduri $=\lfloor\log_2 n\rfloor$ (ex.\ $1000\to9$, nu $10$).
+\item \key{Secvență de căutare} validă în BST: tehnica $[lo,hi]$ — un nod în afara intervalului curent $\Rightarrow$ imposibil.
+\item \key{Sparse Table} e \emph{static} (fără update); cu update $\to$ AINT / Fenwick.
+\end{itemize}
+\end{multicols}
+
+% =====================================================================
+\section{Referință rapidă}
+\begin{multicols}{2}\footnotesize
+\textbf{Puteri / logaritmi:} $2^{10}{=}1024\approx10^3$; $2^{20}\approx10^6$; $2^{30}\approx10^9$. $\log_2 10^6\approx20$, $\log_2 10^9\approx30$.\\
+\textbf{Sume:} $\sum_{i=1}^n i=\frac{n(n+1)}2$; $\sum i^2=\frac{n(n+1)(2n+1)}6$; $\sum_{i=0}^k 2^i=2^{k+1}{-}1$; $\sum_{i=0}^\infty \frac{i}{2^i}=2$.\\
+\textbf{Catalan:} $C_n=\frac1{n+1}\binom{2n}{n}$: $1,1,2,5,14,42,132,429$.\\
+\textbf{Fibonacci:} $1,1,2,3,5,8,13,21,34,55,89,\dots$ (apare la AVL minim).\\
+\columnbreak
+\textbf{Parcurgeri:} Pre=RSD (rădăcina prima), In=SRD (sortat în BST), Post=SDR (rădăcina ultima).\\
+\textbf{Heap index (0-based):} fii $2i{+}1,2i{+}2$; tată $\lfloor(i{-}1)/2\rfloor$.\\
+\textbf{AINT index (1-based):} fii $2i,2i{+}1$.\\
+\textbf{Arbore:} graf conex aciclic, $n{-}1$ muchii, un singur drum între 2 noduri.\\
+\textbf{Idempotent} (suprapunere OK la Sparse Table): min, max, gcd, AND, OR. \textbf{NU}: sumă, produs.\\
+\textbf{Reflex:} „interval + update” $\to$ AINT+lazy; „idempotent static” $\to$ Sparse Table; „drum în arbore” $\to$ LCA+binary lifting; „al $k$-lea strămoș” $\to$ binary lifting; „echilibrat la examen” $\to$ AVL sau Treap.
+\end{multicols}
+
+\end{document}

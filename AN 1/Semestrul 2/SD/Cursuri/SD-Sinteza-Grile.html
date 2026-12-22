@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Structuri de Date — Sinteză &amp; 120 Grile</title>
+<style>
+  :root{
+    --bg:#0f1117; --bg2:#161a23; --card:#1c212e; --card2:#232a3a;
+    --txt:#e6e9f0; --muted:#9aa3b5; --accent:#5b8cff; --accent2:#7c5cff;
+    --good:#34d399; --bad:#f87171; --warn:#fbbf24; --border:#2a3142;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(180deg,#0f1117,#10131c); color:var(--txt); line-height:1.6;
+  }
+  header{
+    padding:30px 20px 24px; text-align:center;
+    background:radial-gradient(900px 300px at 50% -50px,rgba(91,140,255,.18),transparent);
+    border-bottom:1px solid var(--border);
+  }
+  header h1{margin:0 0 6px; font-size:1.9rem; letter-spacing:.3px;}
+  header p{margin:0; color:var(--muted);}
+  nav{
+    position:sticky; top:0; z-index:50; display:flex; justify-content:center; gap:8px;
+    background:rgba(15,17,23,.85); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border); padding:10px;
+  }
+  nav button{
+    background:var(--card); color:var(--txt); border:1px solid var(--border);
+    padding:9px 22px; border-radius:10px; cursor:pointer; font-size:1rem; font-weight:600;
+    transition:.15s;
+  }
+  nav button.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); border-color:transparent;}
+  nav button:hover{border-color:var(--accent);}
+  main{max-width:1000px; margin:0 auto; padding:24px 18px 80px;}
+  section.view{display:none;}
+  section.view.active{display:block;}
+
+  /* ---- Synthesis ---- */
+  .toc{
+    display:flex; flex-wrap:wrap; gap:8px; margin:0 0 24px; padding:16px;
+    background:var(--bg2); border:1px solid var(--border); border-radius:14px;
+  }
+  .toc a{
+    color:var(--accent); text-decoration:none; font-size:.9rem; padding:5px 11px;
+    border:1px solid var(--border); border-radius:8px; background:var(--card);
+  }
+  .toc a:hover{background:var(--card2);}
+  .topic{
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    margin-bottom:14px; overflow:hidden;
+  }
+  .topic > h2{
+    margin:0; padding:16px 20px; cursor:pointer; font-size:1.18rem;
+    display:flex; align-items:center; gap:10px; user-select:none;
+    background:linear-gradient(90deg,rgba(91,140,255,.10),transparent);
+  }
+  .topic > h2 .chev{margin-left:auto; transition:.2s; color:var(--muted);}
+  .topic.open > h2 .chev{transform:rotate(90deg);}
+  .topic .body{display:none; padding:4px 22px 18px;}
+  .topic.open .body{display:block;}
+  .topic .body h3{color:var(--accent); margin:18px 0 6px; font-size:1.02rem;}
+  .topic .body ul{margin:6px 0 6px; padding-left:20px;}
+  .topic .body li{margin:3px 0;}
+  .topic .body p{margin:8px 0;}
+  code,.kbd{background:#0c0f17; border:1px solid var(--border); padding:1px 6px; border-radius:6px; font-family:"Consolas","SF Mono",monospace; font-size:.88em; color:#cbd5ff;}
+  table.cx{width:100%; border-collapse:collapse; margin:10px 0; font-size:.9rem;}
+  table.cx th,table.cx td{border:1px solid var(--border); padding:6px 10px; text-align:left;}
+  table.cx th{background:var(--card2); color:var(--accent);}
+  table.cx td:first-child{font-weight:600;}
+  .note{background:rgba(251,191,36,.08); border-left:3px solid var(--warn); padding:8px 12px; border-radius:6px; margin:10px 0; font-size:.92rem;}
+
+  /* ---- Quiz ---- */
+  .quiz-bar{
+    display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;
+    background:var(--bg2); border:1px solid var(--border); border-radius:14px;
+    padding:14px 18px; margin-bottom:16px; position:sticky; top:58px; z-index:40;
+    backdrop-filter:blur(8px);
+  }
+  .quiz-bar .left{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+  .quiz-bar select,.quiz-bar button{
+    background:var(--card); color:var(--txt); border:1px solid var(--border);
+    padding:8px 14px; border-radius:9px; cursor:pointer; font-size:.92rem; font-weight:600;
+  }
+  .quiz-bar button.primary{background:linear-gradient(135deg,var(--accent),var(--accent2)); border-color:transparent;}
+  .quiz-bar button:hover{border-color:var(--accent);}
+  .score{font-weight:700; font-size:1rem;}
+  .score .g{color:var(--good);} .score .b{color:var(--bad);}
+  .progress{height:7px; background:var(--card); border-radius:99px; overflow:hidden; margin-bottom:18px; border:1px solid var(--border);}
+  .progress > div{height:100%; width:0; background:linear-gradient(90deg,var(--good),var(--accent)); transition:.3s;}
+
+  .q{
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding:18px 20px; margin-bottom:14px;
+  }
+  .q .meta{display:flex; gap:8px; align-items:center; margin-bottom:8px;}
+  .q .num{font-weight:700; color:var(--accent);}
+  .q .tag{font-size:.72rem; background:var(--card2); color:var(--muted); padding:2px 9px; border-radius:99px; border:1px solid var(--border);}
+  .q .text{font-weight:600; margin-bottom:12px;}
+  .q .opt{
+    display:block; width:100%; text-align:left; background:var(--bg2); color:var(--txt);
+    border:1px solid var(--border); border-radius:10px; padding:11px 14px; margin:7px 0;
+    cursor:pointer; font-size:.95rem; transition:.12s;
+  }
+  .q .opt:hover:not(:disabled){border-color:var(--accent); background:var(--card2);}
+  .q .opt .let{display:inline-block; width:24px; font-weight:700; color:var(--muted);}
+  .q .opt.correct{border-color:var(--good); background:rgba(52,211,153,.12);}
+  .q .opt.correct .let{color:var(--good);}
+  .q .opt.wrong{border-color:var(--bad); background:rgba(248,113,113,.12);}
+  .q .opt.wrong .let{color:var(--bad);}
+  .q .opt:disabled{cursor:default;}
+  .q .explain{
+    display:none; margin-top:10px; padding:11px 14px; border-radius:10px;
+    background:rgba(91,140,255,.08); border-left:3px solid var(--accent); font-size:.92rem;
+  }
+  .q.answered .explain{display:block;}
+  .hidden{display:none !important;}
+  footer{text-align:center; color:var(--muted); font-size:.82rem; padding:24px;}
+  @media(max-width:560px){
+    .quiz-bar{top:54px;} nav button{padding:8px 14px; font-size:.9rem;}
+    header h1{font-size:1.4rem;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Structuri de Date — Sinteză &amp; 120 Grile</h1>
+  <p>Pregătire pentru examen · pe baza cursurilor 1–14 și a modelului de examen (iunie 2025)</p>
+</header>
+
+<nav>
+  <button id="navSinteza" class="active" onclick="showView('sinteza')">📘 Sinteză</button>
+  <button id="navGrile" onclick="showView('grile')">✓ 120 Grile</button>
+</nav>
+
+<main>
+<!-- ================= SINTEZĂ ================= -->
+<section id="view-sinteza" class="view active">
+  <div class="toc" id="toc"></div>
+  <div id="synthesis"></div>
+</section>
+
+<!-- ================= GRILE ================= -->
+<section id="view-grile" class="view">
+  <div class="quiz-bar">
+    <div class="left">
+      <select id="filterTopic" onchange="renderQuiz()"></select>
+      <button onclick="shuffleQuiz()">🔀 Amestecă</button>
+      <button onclick="resetQuiz()">↺ Resetează</button>
+      <label style="display:flex;align-items:center;gap:6px;font-size:.9rem;color:var(--muted)">
+        <input type="checkbox" id="instantMode" checked> feedback instant
+      </label>
+    </div>
+    <div class="score">Scor: <span class="g" id="scoreGood">0</span> / <span id="scoreTotal">0</span></div>
+  </div>
+  <div class="progress"><div id="progBar"></div></div>
+  <div id="quiz"></div>
+</section>
+</main>
+
+<footer>Material de studiu generat pentru recapitulare · structurat pe baza cursurilor de Structuri de Date</footer>
+
+<script>
+/* ============================================================
+   SINTEZA — conținut structurat
+   ============================================================ */
+const SYNTH = [
+{id:"sortari", title:"1 · Sortări", html:`
+<h3>Clasificare</h3>
+<ul>
+<li><b>Elementari</b> (O(n²)): Insertion, Selection, Bubble.</li>
+<li><b>Prin comparație</b> (O(n log n)): Quick, Merge, Heap, Intro Sort.</li>
+<li><b>Prin numărare</b> (liniari, fără comparații): Counting, Bucket, Radix.</li>
+</ul>
+<h3>Counting Sort</h3>
+<ul>
+<li>Sortează întregi mici din {0..max}. Vector de frecvențe <code>fr[i]</code>.</li>
+<li>Timp <code>O(n + max)</code>, spațiu <code>O(max)</code>. Este <b>stabil</b>.</li>
+</ul>
+<h3>Radix Sort</h3>
+<ul>
+<li>Sortează după fiecare cifră (LSD = iterativ, MSD = recursiv). Folosit la numere mari / șiruri.</li>
+<li>Timp <code>O(n · log max)</code> (sau O(d·(n+b))), spațiu <code>O(n+b)</code>.</li>
+</ul>
+<h3>Bucket Sort</h3>
+<ul>
+<li>Distribuie elementele în „găleți” (liste), sortează fiecare găleată, le concatenează.</li>
+<li>Average <code>O(n+k)</code>, worst case <code>O(n²)</code> (toate într-un bucket). Bun pe distribuție uniformă.</li>
+</ul>
+<h3>Quick Sort</h3>
+<ul>
+<li>Divide et impera, partiționare după pivot. <b>In-place</b>.</li>
+<li>Average <code>O(n log n)</code>, worst case <code>O(n²)</code> (pivot mereu min/max → o partiție goală).</li>
+<li>Alegere pivot: random / mediana din 3 / mediana medianelor pentru a evita worst-case.</li>
+</ul>
+<h3>Merge Sort</h3>
+<ul>
+<li>Divide et impera, interclasare O(m+n). <code>O(n log n)</code> garantat, <b>stabil</b>.</li>
+<li>Dezavantaj: necesită vector auxiliar (NU in-place), multe mutări.</li>
+</ul>
+<h3>Heap Sort</h3>
+<ul>
+<li>Construiește heap, extrage repetat rădăcina. <code>O(n log n)</code>, in-place, <b>instabil</b>.</li>
+</ul>
+<h3>Algoritmi hibrizi</h3>
+<ul>
+<li><b>Intro Sort</b> (STL C++): Quick + Heap (când recursia &gt; log n) + Insertion (n mic).</li>
+<li><b>Tim Sort</b> (Python): Merge + Insertion.</li>
+</ul>
+<h3>Limita inferioară</h3>
+<div class="note"><b>Teoremă:</b> orice sortare bazată pe comparații face cel puțin <b>Ω(n log n)</b> comparații, pentru că sunt n! permutări și fiecare comparație înjumătățește spațiul ⇒ minim log₂(n!) = Θ(n log n).</div>
+<h3>Stabilitate</h3>
+<p>Un algoritm e <b>stabil</b> dacă păstrează ordinea relativă a elementelor egale. Stabili: Counting, Bucket, Radix, Merge, Insertion, Bubble. Instabili (de regulă): Quick, Heap, Selection.</p>
+`},
+{id:"complexitate", title:"2 · Complexitate & analiză amortizată", html:`
+<h3>Notații asimptotice</h3>
+<table class="cx"><tr><th>Notație</th><th>Sens</th><th>Definiție</th></tr>
+<tr><td>O (O mare)</td><td>margine superioară</td><td>f(n) ≤ c·g(n)</td></tr>
+<tr><td>Ω (Omega)</td><td>margine inferioară</td><td>f(n) ≥ c·g(n)</td></tr>
+<tr><td>Θ (Teta)</td><td>margine strânsă</td><td>c₁g(n) ≤ f(n) ≤ c₂g(n)</td></tr></table>
+<div class="note">O e doar margine superioară: un algoritm 3n este O(n), dar și O(n²) și O(n!). În practică vrem marginea strânsă (Θ).</div>
+<h3>Analiză amortizată</h3>
+<ul>
+<li>Costul <b>amortizat</b> = costul mediu pe operație într-o secvență, în cel mai rău caz.</li>
+<li>Dacă n operații costă total O(n) ⇒ amortizat O(1)/operație, dar o operație individuală poate costa până la O(n).</li>
+<li>Ex: <b>vector dinamic</b> care se dublează → push amortizat <code>O(1)</code> (deși redimensionarea e O(n)).</li>
+</ul>
+`},
+{id:"elementare", title:"3 · Liste, Vectori, Stive, Cozi, Deque", html:`
+<h3>Array vs Listă înlănțuită</h3>
+<table class="cx"><tr><th>Operație</th><th>Array</th><th>Listă</th></tr>
+<tr><td>Acces al k-lea element</td><td>O(1)</td><td>O(k)</td></tr>
+<tr><td>Inserare/ștergere oriunde (cu pointer)</td><td>O(n)</td><td>O(1)</td></tr>
+<tr><td>Inserare/ștergere la capăt</td><td>O(1)</td><td>O(1)</td></tr>
+<tr><td>Căutare în structură sortată</td><td>O(log n)</td><td>O(n)</td></tr>
+<tr><td>Redimensionare</td><td>O(n)</td><td>O(1)</td></tr></table>
+<p>Array: poziții consecutive în memorie, acces rapid O(1), dar risipă/probleme de alocare. Listă: alocă memorie la nevoie, inserare O(1) cu pointer, dar nu găsește ușor al k-lea element.</p>
+<h3>Vector (array dinamic)</h3>
+<p>Începe cu spațiu rezervat; la umplere se <b>dublează</b> (sau ×1.5) ⇒ push amortizat <code>O(1)</code>.</p>
+<h3>Stivă (Stack) — LIFO</h3>
+<ul><li>Acces doar la vârf. <code>push</code>, <code>pop</code>, <code>top/peek</code> — toate O(1).</li>
+<li>Aplicații: verificarea parantezelor, inversarea unui text, evaluare expresii.</li></ul>
+<h3>Coadă (Queue) — FIFO</h3>
+<ul><li>Acces la primul (front) și ultimul (back). <code>push</code> la coadă, <code>pop</code> de la început.</li>
+<li>Implementare eficientă ca array circular.</li></ul>
+<h3>Deque</h3>
+<p>Double-ended queue: push/pop la <b>ambele</b> capete (front & back), toate O(1).</p>
+`},
+{id:"batog", title:"4 · Meniul lui Batog (SQRT Decomposition)", html:`
+<ul>
+<li>Împărțim vectorul în zone de lungime <code>L = √n</code> și precalculăm (ex. minimul) pe fiecare zonă.</li>
+<li><b>Query pe interval</b>: iterăm cele 2 zone parțiale de la capete + parcurgem zonele întregi din mijloc ⇒ <code>O(n/L + 2L)</code>, minim la <code>L=√n</code> ⇒ <b>O(√n)</b>.</li>
+<li><b>Update element</b>: recalculăm valoarea pe zona afectată ⇒ <code>O(√n)</code>.</li>
+<li>Se poate folosi și pentru sortare ⇒ <code>O(n√n)</code>.</li>
+</ul>
+<div class="note">De ce √n? Minimizează n/L + 2L: derivata se anulează la L = √n.</div>
+`},
+{id:"hashuri", title:"5 · Hash-uri (Tabele de dispersie)", html:`
+<h3>Idee</h3>
+<p>O funcție de hash mapează un input de lungime arbitrară la o valoare de dimensiune fixă. Scop: O(1) inserare/căutare/ștergere.</p>
+<h3>Adresare directă</h3>
+<p>Vector binar <code>a[x]=1/0</code>. O(1) la toate operațiile, dar memorie O(N) ⇒ doar pentru N mic (~10⁷), nu pentru numere mari / cuvinte.</p>
+<h3>Funcții de dispersie</h3>
+<ul>
+<li><b>Metoda diviziunii</b>: <code>h(x) = x mod p</code>, cu p prim (ideal nu prea mic față de n).</li>
+<li><b>Metoda multiplicării</b>: mai rapidă în practică.</li>
+<li><b>Dispersie uniformă simplă</b>: fiecare cheie cade cu prob. egală în oricare din cele m locații.</li>
+<li><b>Dispersie universală</b>: aleg h aleator dintr-o familie H astfel încât P(coliziune x,y) = 1/m.</li>
+</ul>
+<h3>Rezolvarea coliziunilor</h3>
+<ul>
+<li><b>Înlănțuire (chaining)</b>: liste înlănțuite pe fiecare poziție. Căutare medie O(1+α), α = n/m factor de încărcare.</li>
+<li><b>Adresare deschisă liniară</b>: <code>h(x,i)=(h(x)+i) mod m</code>.</li>
+<li><b>Hash dublu</b>: <code>h(x,i)=(h₁(x)+i·h₂(x)) mod m</code>.</li>
+<li><b>Cuckoo hashing</b>: două funcții/tabele, garantează căutare O(1) worst-case.</li>
+</ul>
+<h3>Rabin-Karp (pattern matching)</h3>
+<ul>
+<li>Calculează hash-ul pattern-ului și <b>rolling hash</b> pentru fiecare fereastră din text.</li>
+<li>Verifică potrivirile (hash egal ≠ neapărat egale). Worst case <code>O(n·m)</code>; cu 2 hash-uri reducem coliziunile.</li>
+</ul>
+<h3>Bloom Filter</h3>
+<p>Structură probabilistică, foarte compactă: poate da <b>fals pozitiv</b> dar <b>niciodată fals negativ</b>. Nu suportă ștergere (varianta clasică).</p>
+`},
+{id:"heapuri", title:"6 · Heap-uri (binar, binomial, Fibonacci)", html:`
+<h3>Heap binar</h3>
+<ul>
+<li>Arbore binar <b>aproape complet</b>; înălțime <code>O(log n)</code>.</li>
+<li><b>Max-heap</b>: tatăl ≥ fiii (max în rădăcină). <b>Min-heap</b>: tatăl ≤ fiii (min în rădăcină). Nu există ordonare pe niveluri, doar pe relația tată-fiu.</li>
+<li>Reprezentare ca vector: fiu stâng <code>2i+1</code>, fiu drept <code>2i+2</code>, tată <code>(i-1)/2</code>.</li>
+</ul>
+<table class="cx"><tr><th>Operație</th><th>Timp</th></tr>
+<tr><td>Find-min/max</td><td>O(1)</td></tr>
+<tr><td>Insert (urcă/percolate)</td><td>O(log n)</td></tr>
+<tr><td>Extract-min/max (coboară/sift)</td><td>O(log n)</td></tr>
+<tr><td>Căutare element arbitrar</td><td>O(n)</td></tr>
+<tr><td>Heapify (construire din vector)</td><td>O(n)</td></tr>
+<tr><td>Reuniune (heap binar)</td><td>O(n)</td></tr></table>
+<div class="note"><b>Heapify e O(n), nu O(n log n):</b> jumătate din noduri sunt frunze (cost 0), un sfert coboară max 1 nivel etc. Suma n/4·1 + n/8·2 + ... converge la O(n).</div>
+<h3>Lazy deletion</h3>
+<p>Marcăm un nod pentru ștergere, dar îl eliminăm efectiv abia când ajunge în vârf. Mai simplu, dar folosește mai multă memorie.</p>
+<h3>Heap binomial</h3>
+<ul>
+<li>Colecție de <b>arbori binomiali</b>, fiecare cu proprietate de min-heap. Structură unică pentru orice dimensiune.</li>
+<li>Arbore binomial de ordin k: exact <code>2ᵏ</code> noduri, înălțime k, rădăcina grad k.</li>
+<li><b>Reuniune O(log n)</b> (ca adunarea în binar), Insert amortizat <code>O(1)</code>, Extract-min Θ(log n).</li>
+</ul>
+<h3>Heap Fibonacci</h3>
+<ul>
+<li>Colecție de arbori cu proprietate de heap (nu neapărat binomiali, neordonați).</li>
+<li>Insert <code>O(1)</code>, Find-min <code>O(1)</code>, Reuniune <code>O(1)</code> (fără consolidare), Decrease-key O(1) amortizat.</li>
+<li>Extract-min <code>O(log n) amortizat</code> (consolidare la extragere).</li>
+<li>Util la Dijkstra: O(m + n log n).</li>
+</ul>
+<table class="cx"><tr><th></th><th>Find-Min</th><th>Del-Min</th><th>Insert</th><th>Reuniune</th></tr>
+<tr><td>Binar</td><td>O(1)</td><td>O(log n)</td><td>O(log n)</td><td>O(n)</td></tr>
+<tr><td>Binomial</td><td>O(1)</td><td>O(log n)</td><td>O(1) amort.</td><td>O(log n)</td></tr>
+<tr><td>Fibonacci</td><td>O(1)</td><td>O(log n) am.</td><td>O(1)</td><td>O(1)</td></tr></table>
+<div class="note"><b>Maximul într-un min-heap</b> se află obligatoriu într-o <b>frunză</b> (ultimele ⌈n/2⌉ poziții) ⇒ căutarea lui e O(n), nu O(log n).</div>
+`},
+{id:"huffman", title:"7 · Coduri Huffman", html:`
+<ul>
+<li>Tehnică de <b>compresie</b>: alocă coduri binare mai scurte caracterelor frecvente.</li>
+<li><b>Cod prefix</b>: nicio codificare nu este prefix al alteia ⇒ decodare neambiguă (reprezentat ca arbore de tip trie).</li>
+<li><b>Construcție (greedy)</b>: unim repetat cele mai mici 2 frecvențe (cu un heap sau 2 cozi sortate).</li>
+<li>Arborele optim este <b>complet/plin</b>: fiecare nod intern are exact 2 fii.</li>
+<li>Codul Huffman <b>nu este unic</b> (depinde de alegeri la frecvențe egale).</li>
+</ul>
+`},
+{id:"arbori", title:"8 · Arbori (terminologie & arbori binari)", html:`
+<h3>Definiții echivalente ale arborelui</h3>
+<p>Un arbore (cu n noduri) = graf conex aciclic = graf conex cu n−1 muchii = graf aciclic maximal. Între oricare 2 noduri există un singur drum simplu.</p>
+<h3>Terminologie</h3>
+<ul>
+<li><b>Rădăcina</b>: nodul fără părinte (nivel 0).</li>
+<li><b>Înălțime/adâncime</b>: nivelul maxim al nodurilor.</li>
+<li><b>Frunză</b>: nod fără fii. <b>Nod intern</b>: nod care nu e frunză.</li>
+<li><b>Gradul arborelui</b> = nr. maxim de fii ai unui nod (2-arbore = arbore binar).</li>
+</ul>
+<h3>Tipuri de arbori binari</h3>
+<ul>
+<li><b>Plin / strict (full)</b>: fiecare nod are 0 sau 2 fii.</li>
+<li><b>Complet (complete)</b>: toate nivelurile pline, exceptând eventual ultimul, umplut de la stânga.</li>
+<li><b>Echilibrat (balansat)</b>: pentru orice nod, diferența de înălțime între subarbori ≤ 1 (definiție AVL).</li>
+</ul>
+<div class="note"><b>Număr de noduri</b> al unui arbore binar de înălțime h: între <b>h+1</b> (lanț) și <b>2^(h+1)−1</b> (plin). Pentru un k-arbore de înălțime k, max = (k^(k+1)−1)/(k−1) noduri (1 + k + k² + ... + kᵏ). Într-un arbore k-ar <b>plin</b> cu n noduri: nr. noduri interne = <b>(n−1)/k</b>.</div>
+<h3>Parcurgeri (DFS)</h3>
+<ul>
+<li><b>Preordine (RSD)</b>: Rădăcină, Stânga, Dreapta.</li>
+<li><b>Inordine (SRD)</b>: Stânga, Rădăcină, Dreapta → în BST dă <b>vectorul sortat</b>.</li>
+<li><b>Postordine (SDR)</b>: Stânga, Dreapta, Rădăcină.</li>
+</ul>
+`},
+{id:"bst", title:"9 · Arbori Binari de Căutare (BST)", html:`
+<h3>Proprietate</h3>
+<p>Pentru orice nod x: cheile din subarborele <b>stâng ≤ cheie[x] ≤</b> cheile din subarborele drept.</p>
+<h3>Operații (toate O(h))</h3>
+<ul>
+<li><b>Căutare/Inserare/Ștergere</b>: O(h). Înălțime h: minim O(log n) (echilibrat), maxim n (lanț, inserare ordonată).</li>
+<li><b>Minim</b> = cel mai din stânga nod; <b>Maxim</b> = cel mai din dreapta.</li>
+<li><b>Inordine</b> = vector sortat.</li>
+</ul>
+<h3>Succesor / Predecesor</h3>
+<ul>
+<li>Dacă nodul <b>are fiu drept</b>: succesorul = minimul subarborelui drept (dreapta, apoi stânga la maxim).</li>
+<li>Dacă <b>nu are fiu drept</b>: succesorul = primul strămoș în al cărui subarbore stâng se află nodul.</li>
+</ul>
+<h3>Ștergere — 3 cazuri</h3>
+<ul>
+<li>Fără fii: îl ștergem direct.</li>
+<li>Un fiu: legăm tatăl de unicul fiu.</li>
+<li>Doi fii: îl înlocuim cu <b>succesorul</b> (care are maxim 1 fiu — nu are fiu stâng).</li>
+</ul>
+<div class="note"><b>BST construit aleator</b> (inserare în ordine aleatoare a n chei) are înălțime medie <b>O(log n)</b>.</div>
+<div class="note"><b>Câți BST distincți</b> din n chei? Al n-lea număr Catalan: C₄ = 14 pentru 4 chei. (Atenție: nr. de <i>ordini de inserare</i> e n!, dar multe dau același arbore.)</div>
+`},
+{id:"echilibrati", title:"10 · Arbori echilibrați (AVL, RB, B, Skip, Treap)", html:`
+<h3>AVL</h3>
+<ul>
+<li>Pentru orice nod, <code>|h(stâng) − h(drept)| ≤ 1</code>. Factor echilibru BF ∈ {−1,0,1}.</li>
+<li>Reechilibrare prin <b>rotații</b>: LL, RR (o rotație), LR, RL (două rotații).</li>
+<li>Înălțime maximă ≈ <code>1.44·log n</code> ⇒ operații O(log n).</li>
+</ul>
+<h3>Red-Black Trees</h3>
+<ul>
+<li>Reguli: fiecare nod e roșu/negru; rădăcina neagră; fără 2 noduri roșii adiacente; orice drum rădăcină→NULL are același număr de noduri negre.</li>
+<li>Garantează înălțime O(log n).</li>
+</ul>
+<h3>Skip List</h3>
+<ul>
+<li>Liste înlănțuite suprapuse pe mai multe niveluri (sortate). Structură probabilistică.</li>
+<li>Cu 2 niveluri optim: √n elemente sus ⇒ căutare O(√n) (cost |L₂| + n/|L₂|, minim la √n).</li>
+<li>Cu log n niveluri ⇒ căutare/inserare/ștergere <b>O(log n)</b>.</li>
+<li>Inserare: după plasarea în lista de jos, „aruncăm moneda” (prob. ½ de promovare la nivelul următor).</li>
+</ul>
+<h3>Treap</h3>
+<ul>
+<li>Menține simultan: proprietate de <b>BST</b> pe chei (X) și de <b>max-heap</b> pe priorități (Y, aleatoare).</li>
+<li>Inserare/căutare/ștergere O(log n) așteptat. Inserare = ca BST + rotații după prioritate.</li>
+<li>Ștergere nod cu 2 fii: rotim spre fiul cu prioritatea mai mare până devine frunză/cu 1 fiu.</li>
+</ul>
+<h3>B-arbore</h3>
+<ul>
+<li>Arbore echilibrat cu <b>mai multe chei/nod</b> și mai mulți fii; toate frunzele pe <b>același nivel</b>.</li>
+<li>Grad minim t: fiecare nod (≠ rădăcina) are între <code>t−1</code> și <code>2t−1</code> chei (deci între t și 2t fii). Nod cu n[x] chei → n[x]+1 fii.</li>
+<li>Căutare/Inserare/Ștergere O(log n) — folosit la <b>baze de date / sisteme de fișiere</b> (reduce accesările de disc).</li>
+</ul>
+<div class="note">Hash-urile nu sunt sortate; heap-urile nu permit căutare eficientă. Skip-list / AVL / RB / B-arbori mențin elemente sortate + căutare O(log n).</div>
+`},
+{id:"intervale", title:"11 · Arbori de intervale (Segment Tree)", html:`
+<ul>
+<li>Rădăcina ține intervalul [0,n); fiu stâng [L,(L+R)/2], fiu drept [(L+R)/2+1, R].</li>
+<li>Reprezentare ca vector (ca heap): fiu stâng poziția <code>2i</code>, fiu drept <code>2i+1</code>.</li>
+<li><b>Memorie</b>: ~2n noduri active, dar alocăm <b>4n</b> (safe) ⇒ O(n).</li>
+<li><b>Construire</b> de la zero: <code>O(n)</code>.</li>
+<li><b>Query pe interval</b> (min/sum): <code>O(log n)</code> — parcurge maxim 4·log n noduri (caz: fără intersecție = stop; inclus complet = ia info).</li>
+<li><b>Update element</b>: O(log n) (bottom-up sau top-down-up: tata = combinare(fii)).</li>
+<li><b>Update pe interval</b>: O(log n) cu <b>lazy propagation</b> (ținem info suplimentară pe nod).</li>
+<li>Sortare cu segment tree: O(n log n).</li>
+</ul>
+`},
+{id:"rmqlca", title:"12 · RMQ, LCA, LA (Sparse Table, Binary Lifting)", html:`
+<h3>RMQ (Range Minimum Query) — Sparse Table</h3>
+<ul>
+<li>Pentru fiecare poziție ținem minimul pe intervale de lungime puteri ale lui 2: <code>min1, min2, min4, min8...</code></li>
+<li>Preprocesare + memorie <code>O(n log n)</code>, query <b>O(1)</b>: min(Q[a, a+2ᵏ−1], Q[b−2ᵏ+1, b]).</li>
+</ul>
+<div class="note">Răspunsul O(1) prin suprapunere funcționează doar pentru operații <b>idempotente</b> (min, max, gcd) — NU pentru <b>sumă</b> (intervalul suprapus s-ar număra de două ori). Pentru sumă: sume parțiale (imutabil) sau segment tree.</div>
+<h3>LCA (Lowest Common Ancestor)</h3>
+<p>Se reduce la RMQ printr-o <b>liniarizare Euler</b> a arborelui: LCA(i,j) = nodul de adâncime minimă în parcurgerea Euler între primele apariții ale lui i și j.</p>
+<h3>LA (Level Ancestor) — Binary Lifting</h3>
+<ul>
+<li>Întrebare: al k-lea strămoș al unui nod. Soluții: O(h)/query naiv; O(√n) cu sqrt decomposition.</li>
+<li><b>Binary lifting</b>: <code>D[i][j]</code> = strămoșul de înălțime 2ʲ al lui i, calculat <code>D[j][i]=D[D[j][i-1]][i-1]</code>.</li>
+<li>Memorie + preprocesare O(n log n), query <b>O(log n)</b> (sărim cu cea mai mare putere a lui 2).</li>
+</ul>
+`},
+{id:"trie", title:"13 · Trie", html:`
+<ul>
+<li>Arbore de prefixe: stochează cuvinte partajând prefixele comune.</li>
+<li><b>Inserare / Căutare</b>: <code>O(l)</code>, l = lungimea cuvântului (independent de n!).</li>
+<li>Memorare nod: vector de 26 (sau dim. alfabet) pointeri, sau <b>hash_map</b> dacă alfabetul e mare.</li>
+<li>Permite operații pe care hash-ul nu le face ușor: <b>cel mai lung prefix</b> al unui cuvânt în dicționar, autocomplete.</li>
+<li>Comparativ: hash O(l) query dar nu prefixe; BST echilibrat O(l·log n) dar permite inserare/ștergere ordonată.</li>
+</ul>
+`},
+];
+
+/* ============================================================
+   GRILE — 120 întrebări (c = indexul răspunsului corect, 0-based)
+   ============================================================ */
+const Q = [
+// ---- Sortări (1-14) ----
+{t:"Sortări",q:"Care este complexitatea minimă (limita inferioară) a oricărui algoritm de sortare bazat pe comparații?",o:["O(n)","O(n log n)","O(log n)","O(n²)"],c:1,e:"Sunt n! permutări; fiecare comparație înjumătățește spațiul ⇒ minim log₂(n!) = Θ(n log n)."},
+{t:"Sortări",q:"Complexitatea de timp a Counting Sort pentru n valori din {0..max} este:",o:["O(n log n)","O(n²)","O(n + max)","O(max·log n)"],c:2,e:"Se parcurge vectorul (n) și vectorul de frecvențe (max)."},
+{t:"Sortări",q:"Complexitatea spațiu a Counting Sort este:",o:["O(1)","O(max)","O(n²)","O(log n)"],c:1,e:"Necesită un vector de frecvențe de dimensiune max."},
+{t:"Sortări",q:"Worst case-ul Quick Sort apare când:",o:["Vectorul e foarte mare","Pivotul ales e mereu cel mai mic/mare element","Folosim mediana din 3","Vectorul are elemente egale"],c:1,e:"O partiție rămâne goală la fiecare pas ⇒ n apeluri de cost descrescător ⇒ O(n²)."},
+{t:"Sortări",q:"Complexitatea worst-case a Quick Sort este:",o:["O(n log n)","O(n²)","O(n)","O(log n)"],c:1,e:"Când pivotul partiționează prost (ex. vector deja sortat cu pivot la capăt)."},
+{t:"Sortări",q:"Merge Sort, spre deosebire de Quick Sort:",o:["Este in-place","Are nevoie de un vector auxiliar","Are worst case O(n²)","Nu este stabil"],c:1,e:"Merge Sort folosește memorie suplimentară O(n) pentru interclasare; e stabil și O(n log n) garantat."},
+{t:"Sortări",q:"Care dintre acești algoritmi NU se bazează pe comparații?",o:["Quick Sort","Merge Sort","Counting Sort","Heap Sort"],c:2,e:"Counting/Radix/Bucket sort sortează prin numărare/distribuire, nu prin comparații."},
+{t:"Sortări",q:"Un algoritm de sortare este STABIL dacă:",o:["Rulează mereu în O(n log n)","Păstrează ordinea relativă a elementelor egale","Este in-place","Nu folosește recursivitate"],c:1,e:"Stabilitatea contează când sortăm obiecte cu mai multe câmpuri."},
+{t:"Sortări",q:"Intro Sort (din STL) este un algoritm hibrid format din:",o:["Merge + Insertion","Quick + Heap + Insertion","Bubble + Selection","Counting + Radix"],c:1,e:"Începe cu Quick, trece în Heap dacă recursia depășește log n, și în Insertion pentru n mic."},
+{t:"Sortări",q:"Tim Sort (din Python) combină:",o:["Quick + Heap","Merge + Insertion","Counting + Bucket","Radix + Quick"],c:1,e:"Merge Sort cu Insertion Sort pentru subsecvențe mici."},
+{t:"Sortări",q:"De ce este Quick Sort adesea mai rapid în practică decât Merge Sort, deși ambele sunt O(n log n)?",o:["Are worst-case mai bun","Este in-place și face mai puține mutări (cache-friendly)","Este stabil","Nu folosește pivot"],c:1,e:"Merge Sort necesită vector auxiliar și multe copieri; Quick Sort lucrează in-place."},
+{t:"Sortări",q:"Radix Sort este folosit în special pentru:",o:["Numere foarte mici","Numere foarte mari / șiruri de caractere","Vectori deja sortați","Liste înlănțuite"],c:1,e:"Sortează cifră cu cifră; generalizare a bucket sort pentru numere mari."},
+{t:"Sortări",q:"Bucket Sort are worst case:",o:["O(n)","O(log n)","O(n²) (toate elementele într-un singur bucket)","O(n log n) garantat"],c:2,e:"Dacă distribuția e proastă și toate cad în același bucket; average este O(n+k)."},
+// ---- Complexitate ----
+{t:"Complexitate",q:"Notația O (O mare) reprezintă:",o:["Marginea inferioară","Marginea superioară","Marginea strânsă","Cazul mediu"],c:1,e:"f(n)=O(g(n)) ⇒ f(n) ≤ c·g(n) pentru n suficient de mare."},
+{t:"Complexitate",q:"Notația Θ (Teta) înseamnă că f(n) este mărginită:",o:["Doar superior","Doar inferior","Și superior și inferior","Niciuna"],c:2,e:"c₁g(n) ≤ f(n) ≤ c₂g(n) — categorie/ordin exact."},
+{t:"Complexitate",q:"Un algoritm care face 3n operații este:",o:["Doar O(n)","O(n), dar și O(n²) și O(n!)","Doar Θ(n²)","Ω(n²)"],c:1,e:"O e doar margine superioară; orice funcție mai mare e tot validă. Marginea strânsă e Θ(n)."},
+{t:"Complexitate",q:"Dacă n execuții ale unei operații costă în total O(n), costul amortizat per operație este:",o:["O(n)","O(log n)","O(1)","O(n²)"],c:2,e:"Total O(n) / n operații = O(1) amortizat (deși o operație individuală poate fi mai scumpă)."},
+{t:"Complexitate",q:"Dacă n operații costă total O(n), care pereche (amortizat, maxim per operație) este POSIBILĂ?",o:["O(n) și O(1)","O(1) și O(n)","O(n²) și O(1)","O(log n) și O(log²n)"],c:1,e:"Amortizat O(1); o operație individuală poate ajunge la O(n) (ex. redimensionare vector)."},
+{t:"Complexitate",q:"La un vector dinamic care se dublează la umplere, costul amortizat al unui push_back este:",o:["O(n)","O(log n)","O(1)","O(√n)"],c:2,e:"Dublarea face ca mutările totale să fie O(n) pe n inserări ⇒ O(1) amortizat."},
+// ---- Liste/Stive/Cozi ----
+{t:"Liste/Stive/Cozi",q:"O stivă (stack) este o structură de tip:",o:["FIFO","LIFO","Coadă cu priorități","Sortată"],c:1,e:"Last In First Out — acces doar la vârf (top)."},
+{t:"Liste/Stive/Cozi",q:"O coadă (queue) este o structură de tip:",o:["LIFO","FIFO","Heap","Arbore"],c:1,e:"First In First Out — adăugăm la coadă, scoatem de la început."},
+{t:"Liste/Stive/Cozi",q:"Un deque permite:",o:["Push/pop doar la un capăt","Push/pop la ambele capete","Doar acces la mijloc","Doar citire"],c:1,e:"Double-ended queue: pushFront, pushBack, popFront, popBack."},
+{t:"Liste/Stive/Cozi",q:"Accesul la al k-lea element într-un array este:",o:["O(1)","O(k)","O(log k)","O(n)"],c:0,e:"Array-ul ocupă poziții consecutive în memorie ⇒ acces direct prin index."},
+{t:"Liste/Stive/Cozi",q:"Accesul la al k-lea element într-o listă înlănțuită este:",o:["O(1)","O(k)","O(log n)","O(1) amortizat"],c:1,e:"Trebuie parcurse k legături de la cap; lista nu permite acces direct."},
+{t:"Liste/Stive/Cozi",q:"Inserarea/ștergerea oriunde într-o listă înlănțuită, având deja pointerul, este:",o:["O(1)","O(n)","O(log n)","O(k)"],c:0,e:"Modificăm doar câteva legături — avantajul major al listelor față de array."},
+{t:"Liste/Stive/Cozi",q:"Inserarea în mijlocul unui array (deplasând elementele) este:",o:["O(1)","O(log n)","O(n)","O(√n)"],c:2,e:"Trebuie mutate elementele din dreapta poziției de inserare."},
+{t:"Liste/Stive/Cozi",q:"Operațiile push și pop pe o stivă au complexitatea:",o:["O(log n)","O(1)","O(n)","O(√n)"],c:1,e:"Doar incrementăm/decrementăm vârful și scriem/citim o valoare."},
+{t:"Liste/Stive/Cozi",q:"Care e o aplicație tipică a stivei?",o:["Sortare prin numărare","Verificarea parantezelor / inversarea unui text","Căutare binară","Calcul LCA"],c:1,e:"Natura LIFO se potrivește potrivirii parantezelor și inversării."},
+{t:"Liste/Stive/Cozi",q:"Avantajul principal al array-ului față de listă este:",o:["Inserare O(1) oriunde","Acces direct O(1) la orice poziție","Redimensionare gratuită","Nu necesită memorie contiguă"],c:1,e:"Memoria contiguă permite acces aleator în O(1)."},
+{t:"Liste/Stive/Cozi",q:"Ștergerea unui element din mijlocul unei liste DUBLU înlănțuite, având pointer la el, este:",o:["O(n)","O(log n)","O(1)","O(k)"],c:2,e:"Avem acces la predecesor și succesor direct ⇒ relegăm cei doi vecini în O(1)."},
+// ---- Batog ----
+{t:"Batog (SQRT)",q:"În descompunerea Batog (SQRT), lungimea optimă a unei zone este:",o:["log n","n/2","√n","n"],c:2,e:"Minimizează n/L + 2L; derivata se anulează la L = √n."},
+{t:"Batog (SQRT)",q:"Complexitatea unui query pe interval cu descompunerea Batog este:",o:["O(1)","O(log n)","O(√n)","O(n)"],c:2,e:"O(n/L + 2L) = O(√n) la L=√n."},
+{t:"Batog (SQRT)",q:"Update-ul unui element (cu menținerea minimului) în Batog costă:",o:["O(1)","O(√n)","O(log n)","O(n)"],c:1,e:"Recalculăm minimul pe zona afectată, de lungime √n."},
+{t:"Batog (SQRT)",q:"Sortarea unui vector folosind descompunerea Batog are complexitatea:",o:["O(n)","O(n log n)","O(n√n)","O(n²)"],c:2,e:"n inserții/operații de câte O(√n)."},
+{t:"Batog (SQRT)",q:"De ce alegem zone de dimensiune √n în Batog?",o:["E o convenție arbitrară","Minimizează suma n/L + 2L","Garantează O(log n)","Reduce memoria la O(1)"],c:1,e:"Echilibrează numărul de zone întregi cu lungimea zonelor parțiale."},
+// ---- Hashuri (39-52) ----
+{t:"Hashuri",q:"O funcție de hash:",o:["Sortează datele","Convertește un input arbitrar într-o valoare de dimensiune fixă","Garantează lipsa coliziunilor","Necesită date sortate"],c:1,e:"Mapează o mulțime mare de obiecte la valori mici, ușor de procesat."},
+{t:"Hashuri",q:"În metoda diviziunii h(x)=x mod p, p ar trebui ales:",o:["O putere a lui 2","Un număr prim","Mereu 100","Egal cu n"],c:1,e:"Un prim (nu prea mic față de n) dispersează mai uniform."},
+{t:"Hashuri",q:"Adresarea directă (vector binar a[x]=1/0) are dezavantajul:",o:["Căutare lentă","Memorie O(N) — nu merge pentru numere mari/cuvinte","Nu permite ștergere","Inserare O(n)"],c:1,e:"Toate operațiile sunt O(1), dar memoria e proporțională cu universul valorilor."},
+{t:"Hashuri",q:"Rezolvarea coliziunilor prin înlănțuire (chaining) folosește:",o:["Liste înlănțuite pe fiecare poziție","Rehashing complet","Un arbore AVL global","Sortare"],c:0,e:"Fiecare bucket ține o listă cu elementele care se dispersează acolo."},
+{t:"Hashuri",q:"Adresarea liniară (linear probing) la coliziuni folosește formula:",o:["h(x,i)=(h(x)+i) mod m","h(x,i)=(h(x)·i) mod m","h(x,i)=h(x)/i","h(x)=x mod i"],c:0,e:"Se încearcă pe rând pozițiile h(x), h(x)+1, h(x)+2..."},
+{t:"Hashuri",q:"Hash-ul dublu folosește formula:",o:["(h1(x)+i) mod m","(h1(x)+i·h2(x)) mod m","h1(x)·h2(x)","(h1(x)−h2(x)) mod m"],c:1,e:"A doua funcție h2 determină pasul de sondare, reducând clusteringul."},
+{t:"Hashuri",q:"Factorul de încărcare α al unei tabele de dispersie este:",o:["m/n","n/m (elemente / locații)","n·m","log(n)"],c:1,e:"α = n/m; căutarea medie cu chaining e O(1+α)."},
+{t:"Hashuri",q:"O familie de funcții de hash este UNIVERSALĂ dacă, pentru x≠y:",o:["h(x)≠h(y) mereu","P(h(x)=h(y)) = 1/m","P(coliziune)=1","Toate funcțiile sunt egale"],c:1,e:"Probabilitatea de coliziune e exact 1/m, ca la alegere aleatoare uniformă."},
+{t:"Hashuri",q:"Algoritmul Rabin-Karp (pattern matching) se bazează pe:",o:["Sortarea textului","Rolling hash al ferestrelor din text","Arbori de sufixe","Programare dinamică"],c:1,e:"Calculează hash-ul pattern-ului și actualizează incremental hash-ul ferestrei."},
+{t:"Hashuri",q:"Worst case-ul Rabin-Karp (multe coliziuni / potriviri) este:",o:["O(n+m)","O(n·m)","O(n log m)","O(m)"],c:1,e:"Ex. 'aaa' în 'aaaa...a' — verificăm fiecare potrivire caracter cu caracter."},
+{t:"Hashuri",q:"Un Bloom Filter:",o:["Nu dă niciodată erori","Poate da fals pozitiv, dar niciodată fals negativ","Poate da fals negativ, dar niciodată fals pozitiv","Stochează elementele explicit"],c:1,e:"Dacă spune 'nu există', sigur nu există; dacă spune 'există', poate greși."},
+{t:"Hashuri",q:"Căutarea medie într-o tabelă de dispersie cu chaining și m ≈ n este:",o:["O(n)","O(log n)","O(1)","O(√n)"],c:2,e:"O(1+α) cu α≈1 ⇒ O(1), dacă datele nu sunt adversariale."},
+{t:"Hashuri",q:"Cuckoo hashing folosește:",o:["O singură funcție de hash","Două funcții/tabele, garantând căutare O(1) worst-case","Liste înlănțuite lungi","Sortare la inserare"],c:1,e:"Un element are două locații posibile; căutarea verifică doar 2 poziții."},
+// ---- Heapuri ----
+{t:"Heapuri",q:"Într-un min-heap, elementul minim se află:",o:["Într-o frunză","În rădăcină","Pe ultimul nivel","Oriunde"],c:1,e:"Proprietatea de min-heap: fiecare nod ≤ fiii săi ⇒ minimul e în vârf."},
+{t:"Heapuri",q:"Înălțimea unui heap binar cu n noduri este:",o:["O(1)","O(log n)","O(√n)","O(n)"],c:1,e:"Fiind un arbore binar aproape complet, h = ⌊log₂ n⌋."},
+{t:"Heapuri",q:"Inserarea într-un heap binar (operația 'urcă') costă:",o:["O(1)","O(log n)","O(n)","O(n log n)"],c:1,e:"Elementul urcă cel mult h = O(log n) niveluri."},
+{t:"Heapuri",q:"Extragerea minimului dintr-un min-heap binar costă:",o:["O(1)","O(log n)","O(n)","O(√n)"],c:1,e:"Mutăm ultimul în rădăcină și 'coborâm' (sift) O(log n)."},
+{t:"Heapuri",q:"Construirea unui heap din n elemente cu algoritmul heapify (standard) costă:",o:["O(1)","O(log n)","O(n)","O(n log n)"],c:2,e:"Sumă: jumătate frunze cost 0, un sfert coboară 1 nivel etc. ⇒ O(n)."},
+{t:"Heapuri",q:"De ce este heapify O(n) și nu O(n log n)?",o:["Pentru că folosește recursie","Pentru că majoritatea nodurilor sunt aproape de frunze și coboară puțin","Pentru că e sortat","Pentru că folosește memorie O(1)"],c:1,e:"Suma n/4·1 + n/8·2 + ... converge la un O(n)."},
+{t:"Heapuri",q:"Căutarea unui element arbitrar (nu minimul) într-un heap costă:",o:["O(1)","O(log n)","O(n)","O(√n)"],c:2,e:"Heap-ul nu e ordonat pentru căutare; în cel mai rău caz parcurgem tot."},
+{t:"Heapuri",q:"Tehnica 'lazy deletion' într-un heap înseamnă:",o:["Ștergem imediat orice element","Marcăm un nod pentru ștergere și îl eliminăm doar când ajunge în vârf","Nu ștergem niciodată","Reconstruim heap-ul la fiecare ștergere"],c:1,e:"Mai simplu de implementat, dar folosește memorie suplimentară."},
+{t:"Heapuri",q:"Maximul dintr-un MIN-heap se poate afla doar:",o:["În rădăcină","Într-o frunză (ultimele ⌈n/2⌉ poziții)","Pe al doilea nivel","Oriunde, în O(log n)"],c:1,e:"Un nod intern e ≤ fiii săi, deci nu poate fi maximul ⇒ căutarea maximului e O(n)."},
+{t:"Heapuri",q:"Un arbore binomial de ordin k are:",o:["k noduri","2ᵏ noduri și înălțime k","k² noduri","log k noduri"],c:1,e:"Format prin reuniunea a doi arbori de ordin k−1; rădăcina are grad k."},
+{t:"Heapuri",q:"Operația de reuniune (merge) a două heap-uri binomiale costă:",o:["O(1)","O(log n)","O(n)","O(n log n)"],c:1,e:"Similar adunării binare: pentru fiecare ordin de la 0 la log n, eventual o unire O(1)."},
+{t:"Heapuri",q:"Într-un heap Fibonacci, inserarea costă:",o:["O(log n)","O(1)","O(n)","O(√n)"],c:1,e:"Adăugăm un arbore cu un nod în lista de rădăcini, FĂRĂ consolidare."},
+{t:"Heapuri",q:"Extragerea minimului dintr-un heap Fibonacci are cost:",o:["O(1) worst-case","O(log n) amortizat (consolidare)","O(n) mereu","O(√n)"],c:1,e:"Consolidarea (similară reuniunii binomiale) se face la extragere ⇒ O(log n) amortizat."},
+// ---- Huffman (71-75) ----
+{t:"Huffman",q:"Un cod Huffman este un cod:",o:["De lungime fixă","Prefix optim (niciun cod nu e prefix al altuia)","Aleator","Cu pierderi"],c:1,e:"Proprietatea de cod prefix permite decodare neambiguă."},
+{t:"Huffman",q:"Construcția arborelui Huffman (greedy) unește la fiecare pas:",o:["Cele mai mari 2 frecvențe","Cele mai mici 2 frecvențe","Două frecvențe aleatoare","Toate frecvențele deodată"],c:1,e:"Se combină repetat cele două frecvențe minime (cu un heap sau 2 cozi)."},
+{t:"Huffman",q:"Arborele unui cod prefix OPTIM este:",o:["Un lanț","Complet/plin (fiecare nod intern are 2 fii)","Un arbore de căutare","Echilibrat AVL"],c:1,e:"Un arbore care nu e plin nu poate corespunde unei codificări prefix optime."},
+{t:"Huffman",q:"Codul Huffman pentru un set de frecvențe este:",o:["Mereu unic","Nu este unic (depinde de alegeri la egalități)","Întotdeauna de lungime fixă","Imposibil de decodat"],c:1,e:"Pot exista mai multe coduri optime cu aceeași lungime totală."},
+{t:"Huffman",q:"Codurile prefix se reprezintă natural ca:",o:["Tabel hash","Arbore binar (de tip trie)","Listă sortată","Heap"],c:1,e:"Frunzele sunt caracterele; drumul rădăcină→frunză dă codul binar."},
+// ---- Arbori general (76-86) ----
+{t:"Arbori",q:"Un arbore cu n noduri are exact:",o:["n muchii","n−1 muchii","2n muchii","n/2 muchii"],c:1,e:"Graf conex aciclic ⇒ n−1 muchii."},
+{t:"Arbori",q:"Un arbore binar PLIN (full/strict) este unul în care fiecare nod are:",o:["Exact 1 fiu","0 sau 2 fii","Cel mult 1 fiu","Mereu 2 fii"],c:1,e:"Nodurile interne au 2 fii, frunzele 0."},
+{t:"Arbori",q:"Un arbore binar COMPLET are:",o:["Toate nodurile cu 2 fii","Toate nivelurile pline exceptând ultimul (umplut de la stânga)","Înălțime n","Doar frunze"],c:1,e:"Această structură permite reprezentarea compactă ca vector (heap)."},
+{t:"Arbori",q:"Numărul MAXIM de noduri ale unui arbore binar de înălțime h (rădăcina la nivel 0) este:",o:["h","2h","2^(h+1)−1","h²"],c:2,e:"1 + 2 + 4 + ... + 2ʰ = 2^(h+1)−1 (arbore plin)."},
+{t:"Arbori",q:"Numărul MINIM de noduri ale unui arbore binar de înălțime h este:",o:["h+1 (lanț)","2^(h+1)−1","2h","1"],c:0,e:"Un lanț cu un nod pe fiecare nivel: h+1 noduri."},
+{t:"Arbori",q:"Numărul maxim de noduri ale unui arbore cvinar (max 5 fii/nod) de înălțime k este:",o:["5k","5^(k+1)−1)/4 = 1+5+5²+...+5ᵏ","k⁵","5ᵏ"],c:1,e:"Suma geometrică 1+5+5²+...+5ᵏ = (5^(k+1)−1)/4."},
+{t:"Arbori",q:"Într-un arbore k-ar PLIN cu n noduri, numărul de noduri interne este:",o:["n/k","(n−1)/k","(n−k)/2","n−1"],c:1,e:"n = k·I + 1 (fiecare intern are k fii) ⇒ I = (n−1)/k. Pentru cuaternar: (n−1)/4."},
+{t:"Arbori",q:"Parcurgerea în INORDINE (SRD) a unui BST produce:",o:["Vectorul în ordine inversă","Vectorul sortat crescător","Ordinea de inserare","Nivelurile arborelui"],c:1,e:"Stânga → Rădăcină → Dreapta respectă ordinea cheilor."},
+{t:"Arbori",q:"Parcurgerea în PREORDINE vizitează nodurile în ordinea:",o:["Stânga, Rădăcină, Dreapta","Rădăcină, Stânga, Dreapta","Stânga, Dreapta, Rădăcină","Dreapta, Rădăcină, Stânga"],c:1,e:"RSD: rădăcina prima."},
+{t:"Arbori",q:"Parcurgerea în POSTORDINE este:",o:["Rădăcină, Stânga, Dreapta","Stânga, Rădăcină, Dreapta","Stânga, Dreapta, Rădăcină","Rădăcină, Dreapta, Stânga"],c:2,e:"SDR: rădăcina ultima — utilă la ștergerea/eliberarea arborelui."},
+// ---- BST ----
+{t:"BST",q:"Proprietatea unui arbore binar de căutare (BST) spune că pentru orice nod x:",o:["Stânga ≤ x ≤ dreapta","Stânga ≥ x ≥ dreapta","Toți fiii sunt egali","x e maximul"],c:0,e:"Cheile din subarborele stâng ≤ cheie[x] ≤ cheile din subarborele drept."},
+{t:"BST",q:"Înălțimea unui BST cu n noduri este, în cel mai rău caz:",o:["O(log n)","O(√n)","O(n) (lanț)","O(1)"],c:2,e:"Inserarea în ordine crescătoare/descrescătoare produce un lanț."},
+{t:"BST",q:"Căutarea, inserarea și ștergerea într-un BST au complexitatea:",o:["O(1)","O(log n) garantat","O(h) (înălțimea)","O(n) mereu"],c:2,e:"Depind de înălțimea h, care e între log n și n."},
+{t:"BST",q:"Minimul într-un BST se află:",o:["În rădăcină","În cel mai din stânga nod","Într-o frunză oarecare","În cel mai din dreapta nod"],c:1,e:"Mergem mereu spre stânga până nu mai există fiu stâng."},
+{t:"BST",q:"Succesorul unui nod x care ARE fiu drept este:",o:["Tatăl lui x","Minimul subarborelui drept","Maximul subarborelui stâng","Rădăcina"],c:1,e:"Dreapta, apoi stânga repetat până la minim."},
+{t:"BST",q:"Succesorul unui nod x care NU are fiu drept este:",o:["Maximul subarborelui stâng","Primul strămoș în al cărui subarbore stâng se află x","Rădăcina mereu","Nu există"],c:1,e:"Urcăm până găsim un strămoș față de care venim din stânga."},
+{t:"BST",q:"La ștergerea unui nod cu DOI fii dintr-un BST, îl înlocuim cu:",o:["Rădăcina","Succesorul (sau predecesorul) său","Un fiu aleator","Maximul arborelui"],c:1,e:"Succesorul are maxim 1 fiu, deci ștergerea lui ulterioară e simplă."},
+{t:"BST",q:"Succesorul unui nod cu doi fii dintr-un BST:",o:["Are întotdeauna doi fii","Nu are fiu stâng (deci maxim 1 fiu)","Este o frunză mereu","Este rădăcina"],c:1,e:"Fiind minimul subarborelui drept, nu poate avea fiu stâng."},
+{t:"BST",q:"Înălțimea medie a unui BST construit prin inserarea aleatoare a n chei distincte este:",o:["O(n)","O(√n)","O(log n)","O(n log n)"],c:2,e:"Teorema 13.6 (Cormen): înălțimea medie a unui BST aleator e O(log n)."},
+{t:"BST",q:"Câți BST distincți (ca structură) se pot forma din 4 chei distincte?",o:["4","14","24","20"],c:1,e:"Al 4-lea număr Catalan C₄ = 14 (deși sunt 4! = 24 ordini de inserare)."},
+{t:"BST",q:"Pentru a găsi al k-lea cel mai mic element în O(h), augmentăm fiecare nod cu:",o:["Înălțimea subarborelui","Dimensiunea (size) subarborelui","Culoarea nodului","Prioritatea"],c:1,e:"Cu size-ul subarborelui stâng decidem dacă mergem stânga/dreapta — order statistics."},
+// ---- Echilibrați (99-116) ----
+{t:"Echilibrați",q:"Un arbore AVL menține proprietatea: pentru orice nod,",o:["Toate frunzele pe același nivel","|h(stâng) − h(drept)| ≤ 1","Fără 2 noduri roșii adiacente","Cheile sunt egale"],c:1,e:"Diferența de înălțime între subarbori este cel mult 1."},
+{t:"Echilibrați",q:"Factorul de echilibru (BF) al unui nod AVL aparține mulțimii:",o:["{0,1}","{−1,0,1}","{−2,...,2}","{1,2,3}"],c:1,e:"BF = h(drept) − h(stâng) ∈ {−1,0,1}; altfel se reechilibrează."},
+{t:"Echilibrați",q:"Înălțimea maximă a unui AVL cu n noduri este aproximativ:",o:["log n","1.44·log n","2·log n","√n"],c:1,e:"≈ 1.44·log₂ n ⇒ operații O(log n)."},
+{t:"Echilibrați",q:"Reechilibrarea unui AVL se face prin:",o:["Rehashing","Rotații (LL, RR, LR, RL)","Reconstruire completă","Lazy deletion"],c:1,e:"Rotații simple (LL/RR) sau duble (LR/RL) restabilesc echilibrul."},
+{t:"Echilibrați",q:"Care NU este o regulă a arborilor Red-Black?",o:["Rădăcina e neagră","Nu există 2 noduri roșii adiacente","Toate drumurile rădăcină→NULL au același nr. de noduri negre","Toate frunzele au aceeași valoare"],c:3,e:"Regulile privesc culorile, nu valorile; ele garantează înălțime O(log n)."},
+{t:"Echilibrați",q:"Un Skip List este o structură:",o:["Probabilistică, cu liste înlănțuite pe mai multe niveluri","Un arbore binar de căutare","Un heap","Un tabel hash"],c:0,e:"Niveluri suprapuse de liste sortate; căutare O(log n) așteptat."},
+{t:"Echilibrați",q:"Cu DOUĂ niveluri optime de skip list, costul căutării este:",o:["O(log n)","O(√n)","O(1)","O(n)"],c:1,e:"|L₂|+n/|L₂| e minim la |L₂|=√n ⇒ 2√n = O(√n)."},
+{t:"Echilibrați",q:"La inserarea într-un skip list, numărul de niveluri în care apare un element se decide prin:",o:["Înălțimea arborelui","Aruncarea unei monede (prob. ½ de promovare)","Numărul de elemente","O funcție hash"],c:1,e:"Cât timp pică 'stema', promovăm la nivelul următor — distribuție geometrică."},
+{t:"Echilibrați",q:"Un Treap menține simultan:",o:["Două proprietăți de heap","Proprietate de BST pe chei și de heap pe priorități (aleatoare)","Proprietate de hash","Doar BST"],c:1,e:"X-urile formează un BST, Y-urile (priorități random) formează un max-heap ⇒ echilibrare în medie."},
+{t:"Echilibrați",q:"Inserarea într-un treap se face prin:",o:["Doar rotații","Inserare ca BST, apoi rotații după prioritate","Reconstruirea arborelui","Hashing"],c:1,e:"După inserarea ca într-un BST, rotim înapoi pe recursie pentru a respecta heap-ul."},
+{t:"Echilibrați",q:"Într-un B-arbore, toate frunzele se află:",o:["La niveluri diferite","Pe același nivel","Doar în stânga","La nivelul rădăcinii"],c:1,e:"Proprietate definitorie a B-arborilor — sunt mereu echilibrați."},
+{t:"Echilibrați",q:"Un nod intern al unui B-arbore care are n[x] chei are:",o:["n[x] fii","n[x]+1 fii","2·n[x] fii","1 fiu"],c:1,e:"Cheile separă n[x]+1 intervale ⇒ n[x]+1 subarbori."},
+{t:"Echilibrați",q:"Pentru un B-arbore de grad minim t, fiecare nod (cu excepția rădăcinii) are între:",o:["1 și t chei","t−1 și 2t−1 chei","t și 2t chei","2 și t chei"],c:1,e:"Minim t−1 chei, maxim 2t−1 chei (nod plin)."},
+{t:"Echilibrați",q:"De ce sunt B-arborii preferați pentru baze de date și sisteme de fișiere?",o:["Sunt cei mai simpli","Rețin multă informație/nod ⇒ reduc numărul de accesări de disc","Sunt binari","Nu necesită echilibrare"],c:1,e:"Accesarea discului e costisitoare; un nod 'lat' reduce înălțimea și numărul de citiri."},
+{t:"Echilibrați",q:"Care structură NU menține elementele în ordine sortată?",o:["AVL","Skip list","Tabel hash (chaining)","B-arbore"],c:2,e:"Hash-urile dispersează elementele fără ordine; nu permit afișare sortată eficientă."},
+// ---- Arbori de intervale (117-124) ----
+{t:"Arbori de intervale",q:"Pentru un segment tree pe n elemente, ce dimensiune de vector se alocă în siguranță?",o:["n","2n","4n","n log n"],c:2,e:"Sunt ~2n noduri active, dar 4n e garantat suficient (ultimul nivel poate avea goluri)."},
+{t:"Arbori de intervale",q:"Construirea de la zero a unui segment tree (combinare O(1)) costă:",o:["O(1)","O(log n)","O(n)","O(n log n)"],c:2,e:"Se vizitează fiecare dintre cele ~2n noduri o singură dată."},
+{t:"Arbori de intervale",q:"Un query pe interval (min/sum) într-un segment tree costă:",o:["O(1)","O(log n)","O(√n)","O(n)"],c:1,e:"Se parcurg maxim ~4·log n noduri."},
+{t:"Arbori de intervale",q:"Update-ul unui singur element într-un segment tree costă:",o:["O(1)","O(log n)","O(√n)","O(n)"],c:1,e:"Actualizăm frunza și recombinăm pe drumul spre rădăcină (O(log n) noduri)."},
+{t:"Arbori de intervale",q:"Update-ul pe un întreg interval în O(log n) se face cu tehnica:",o:["Heapify","Lazy propagation","Rolling hash","Binary lifting"],c:1,e:"Ținem pe noduri o informație 'amânată' (toate elementele cresc cu o valoare)."},
+{t:"Arbori de intervale",q:"De ce un query pe interval parcurge doar O(log n) noduri?",o:["Pentru că arborele e sortat","După un split, în fiecare parte un fiu e fie complet inclus, fie complet în afară","Pentru că folosește hash","Pentru că e un heap"],c:1,e:"Se coboară pe o ramură până la split, apoi maxim 2 drumuri până jos ⇒ 4 log n."},
+{t:"Arbori de intervale",q:"Sortarea unui vector folosind un segment tree are complexitatea:",o:["O(n)","O(n log n)","O(n²)","O(n√n)"],c:1,e:"n inserții/extrageri de minim, fiecare O(log n)."},
+// ---- RMQ/LCA/LA (125-131) ----
+{t:"RMQ/LCA/LA",q:"O Sparse Table pentru RMQ are memoria și preprocesarea:",o:["O(n), O(1)","O(n log n), O(1) query","O(n²), O(n)","O(log n), O(n)"],c:1,e:"Ținem minimul pe intervale de lungime puteri ale lui 2; query în O(1)."},
+{t:"RMQ/LCA/LA",q:"Răspunsul O(1) prin suprapunere de intervale (sparse table) funcționează pentru:",o:["Sumă","Minim/Maxim (operații idempotente), NU sumă","Orice operație","Doar produs"],c:1,e:"La min, suprapunerea intervalelor nu strică; la sumă, partea comună s-ar număra de două ori."},
+{t:"RMQ/LCA/LA",q:"Problema LCA (Lowest Common Ancestor) se poate reduce la:",o:["Sortare","RMQ pe parcurgerea Euler a arborelui","Hashing","Programare dinamică pe biți"],c:1,e:"LCA(i,j) = nodul de adâncime minimă în Euler tour, între primele apariții ale lui i și j."},
+{t:"RMQ/LCA/LA",q:"Tehnica binary lifting pentru Level Ancestor folosește memorie și query:",o:["O(n), O(√n)","O(n log n) memorie, O(log n) query","O(n²), O(1)","O(n), O(n)"],c:1,e:"D[i][j] = strămoșul de 2ʲ; sărim cu puteri ale lui 2."},
+{t:"RMQ/LCA/LA",q:"În binary lifting, D[i][j] reprezintă:",o:["Al j-lea fiu al lui i","Strămoșul de înălțime 2ʲ al nodului i","Minimul pe interval","Distanța la rădăcină"],c:1,e:"Se calculează D[j][i] = D[ D[j][i−1] ][i−1] (sărim 2^(j-1) de două ori)."},
+{t:"RMQ/LCA/LA",q:"Pentru SUMĂ pe interval (vector imutabil), soluția O(1) per query este:",o:["Sparse table","Sume parțiale (prefix sums)","Binary lifting","Lazy propagation"],c:1,e:"Suma[i..j] = P[j] − P[i−1]; sparse table NU merge pe sumă din cauza suprapunerii."},
+// ---- Trie (132-136) ----
+{t:"Trie",q:"Inserarea și căutarea unui cuvânt de lungime l într-un trie costă:",o:["O(n)","O(l)","O(log n)","O(n·l)"],c:1,e:"Parcurgem un nod pentru fiecare literă — independent de numărul de cuvinte stocate."},
+{t:"Trie",q:"Cum se memorează fiii unui nod de trie când alfabetul e mic (ex. 26 litere)?",o:["O listă înlănțuită","Un vector de 26 de pointeri","Un heap","Un segment tree"],c:1,e:"Câte o intrare pentru fiecare literă; pentru alfabete mari se folosește un hash_map."},
+{t:"Trie",q:"Ce operație face un trie mai bine decât un tabel hash?",o:["Căutare exactă mai rapidă","Căutarea celui mai lung prefix / autocomplete","Folosește mai puțină memorie mereu","Sortare"],c:1,e:"Hash-ul nu poate găsi ușor cel mai lung prefix comun; trie-ul parcurge literă cu literă."},
+{t:"Trie",q:"Memoria unui trie cu n cuvinte de lungime medie l este de ordinul:",o:["O(log n)","O(n·l) în cel mai rău caz","O(1)","O(n²)"],c:1,e:"Fără prefixe comune, fiecare cuvânt ocupă l noduri; prefixele partajate reduc consumul."},
+{t:"Trie",q:"Arborele de codificare Huffman este, structural, asemănător cu:",o:["Un heap","Un trie (arbore de prefixe)","Un B-arbore","Un skip list"],c:1,e:"Drumul rădăcină→frunză codifică simbolul; biții 0/1 sunt 'literele'."},
+];
+
+/* ============================================================
+   RANDARE SINTEZĂ
+   ============================================================ */
+const toc = document.getElementById('toc');
+const synthesis = document.getElementById('synthesis');
+SYNTH.forEach((s,i)=>{
+  const a=document.createElement('a'); a.href='#t-'+s.id; a.textContent=s.title;
+  a.onclick=(e)=>{e.preventDefault(); const el=document.getElementById('t-'+s.id); el.classList.add('open'); el.scrollIntoView({behavior:'smooth',block:'start'});};
+  toc.appendChild(a);
+  const div=document.createElement('div'); div.className='topic'+(i===0?' open':''); div.id='t-'+s.id;
+  div.innerHTML=`<h2>${s.title}<span class="chev">▶</span></h2><div class="body">${s.html}</div>`;
+  div.querySelector('h2').onclick=()=>div.classList.toggle('open');
+  synthesis.appendChild(div);
+});
+
+/* ============================================================
+   RANDARE GRILE
+   ============================================================ */
+let answers = {};          // index -> {chosen, correct}
+let order = Q.map((_,i)=>i);
+const quizEl = document.getElementById('quiz');
+const filterTopic = document.getElementById('filterTopic');
+
+// populează filtrul cu topicuri
+const topics = [...new Set(Q.map(q=>q.t))];
+filterTopic.innerHTML = `<option value="__all">Toate temele (${Q.length})</option>` +
+  topics.map(t=>`<option value="${t}">${t} (${Q.filter(q=>q.t===t).length})</option>`).join('');
+
+function letter(i){return String.fromCharCode(65+i);}
+
+function renderQuiz(){
+  const f = filterTopic.value;
+  quizEl.innerHTML='';
+  let shown=0;
+  order.forEach((idx)=>{
+    const q=Q[idx];
+    if(f!=="__all" && q.t!==f) return;
+    shown++;
+    const div=document.createElement('div');
+    div.className='q'+(answers[idx]!==undefined?' answered':'');
+    div.id='q-'+idx;
+    let opts='';
+    q.o.forEach((op,oi)=>{
+      let cls='opt';
+      if(answers[idx]!==undefined){
+        if(oi===q.c) cls+=' correct';
+        else if(oi===answers[idx].chosen) cls+=' wrong';
+      }
+      opts+=`<button class="${cls}" ${answers[idx]!==undefined?'disabled':''} onclick="answer(${idx},${oi})"><span class="let">${letter(oi)}.</span>${op}</button>`;
+    });
+    div.innerHTML=`
+      <div class="meta"><span class="num">#${shown}</span><span class="tag">${q.t}</span></div>
+      <div class="text">${q.q}</div>
+      ${opts}
+      <div class="explain">💡 <b>${letter(q.c)}.</b> ${q.e}</div>`;
+    quizEl.appendChild(div);
+  });
+  updateScore();
+}
+
+function answer(idx,oi){
+  if(answers[idx]!==undefined) return;
+  answers[idx]={chosen:oi, correct: oi===Q[idx].c};
+  if(!document.getElementById('instantMode').checked){
+    // în modul fără feedback instant, marcăm doar selecția (dar tot dezvăluim — simplu)
+  }
+  renderQuiz();
+}
+
+function updateScore(){
+  const good=Object.values(answers).filter(a=>a.correct).length;
+  const total=Object.keys(answers).length;
+  document.getElementById('scoreGood').textContent=good;
+  document.getElementById('scoreTotal').textContent=total;
+  const f=filterTopic.value;
+  const totalQ = f==="__all"?Q.length:Q.filter(q=>q.t===f).length;
+  document.getElementById('progBar').style.width=(total/Q.length*100)+'%';
+}
+
+function shuffleQuiz(){
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]];}
+  renderQuiz();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function resetQuiz(){
+  answers={}; order=Q.map((_,i)=>i); renderQuiz();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ============================================================
+   NAVIGARE
+   ============================================================ */
+function showView(v){
+  document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.getElementById('navSinteza').classList.toggle('active', v==='sinteza');
+  document.getElementById('navGrile').classList.toggle('active', v==='grile');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+renderQuiz();
+</script>
+</body>
+</html>

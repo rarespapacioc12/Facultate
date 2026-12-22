@@ -1,0 +1,12 @@
+<h2>Editare categorie</h2>
+
+<form method="post" action="/Categories/Edit/@ViewBag.Category.Id">
+
+    <label>Denumire categorie</label>
+    <br />
+    <input type="text" name="CategoryName" value="@ViewBag.Category.CategoryName" />
+    <br /><br />
+
+    <button type="submit">Modifică categoria</button>
+
+</form>

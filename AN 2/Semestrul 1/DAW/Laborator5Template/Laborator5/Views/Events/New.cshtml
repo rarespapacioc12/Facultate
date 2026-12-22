@@ -1,0 +1,27 @@
+<h2>Formular adăugare eveniment</h2>
+
+<form method="post" action="/Events/New">
+
+    <label>Titlul evenimentului</label>
+    <br />
+    <input type="text" name="Title" />
+    <br /><br />
+
+    <label>Descriere</label>
+    <br />
+    <textarea name="Description"></textarea>
+    <br /><br />
+
+    <label>Data și ora</label>
+    <br />
+    <input type="datetime-local" name="Date" />
+    <br /><br />
+
+    <label>Locația</label>
+    <br />
+    <input type="text" name="Location" />
+    <br /><br />
+
+    <button type="submit" class="btn btn-success">Adaugă evenimentul</button>
+
+</form>

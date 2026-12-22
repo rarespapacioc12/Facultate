@@ -1,0 +1,10 @@
+camionas: https://infoarena.ro/job_detail/3378124
+dmin: https://infoarena.ro/job_detail/3378138
+distante: https://infoarena.ro/job_detail/3378144
+curcubeu: https://infoarena.ro/job_detail/3378147
+rusuoaica: https://infoarena.ro/job_detail/3378162
+banuti: https://infoarena.ro/job_detail/3378164
+lanterna: https://kilonova.ro/submissions/1216938
+ciclu: https://infoarena.ro/job_detail/3378279
+trilant: https://infoarena.ro/job_detail/3378840
+honest paths: https://kilonova.ro/problems/3971

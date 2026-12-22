@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LMC — Test 120 grile</title>
+<style>
+  :root{
+    --bg:#0f141c; --card:#1a2130; --ink:#e6e9ef; --muted:#94a0b3;
+    --line:#2b3445; --accent:#60a5fa; --ok:#4ade80; --okbg:#13331f;
+    --bad:#f87171; --badbg:#3a1a1c; --sel:#1d3553;
+  }
+  *{box-sizing:border-box}
+  body{font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);
+       color:var(--ink);margin:0;line-height:1.5;font-size:15px}
+  header{background:linear-gradient(135deg,#152544,#1e3a8a);color:#fff;
+         padding:26px 20px;text-align:center;border-bottom:1px solid #2b3445}
+  header h1{margin:0 0 6px;font-size:26px}
+  header p{margin:2px 0;opacity:.92;font-size:14px}
+  .wrap{max-width:920px;margin:0 auto;padding:18px}
+  .notice{background:#1f2a17;border:1px solid #3f5226;border-radius:10px;
+          padding:12px 16px;margin:16px 0;font-size:13.5px;color:#d7e4b8}
+  .notice code{background:#0f141c;border:1px solid #3f5226;padding:1px 5px;border-radius:4px;color:#e6e9ef}
+  .toolbar{position:sticky;top:0;z-index:20;background:rgba(15,20,28,.92);
+           backdrop-filter:blur(6px);padding:12px 0;display:flex;gap:10px;
+           flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line)}
+  button{font:inherit;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;
+         font-weight:600}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-ghost{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+  .score{margin-left:auto;font-weight:700;font-size:15px}
+  .score span{color:var(--accent)}
+  h2.section{margin:30px 0 8px;padding:8px 14px;background:#172238;
+             border-left:4px solid var(--accent);border-radius:6px;font-size:17px;color:#cdd9ee}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:12px;
+     padding:16px 18px;margin:14px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .q .head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .q .num{font-weight:700;color:var(--accent)}
+  .q .meta{font-size:11.5px;color:var(--muted);white-space:nowrap;text-align:right}
+  .q .stmt{margin:6px 0 12px}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;margin:5px 0;
+       border:1px solid var(--line);border-radius:8px;cursor:pointer;transition:.12s}
+  .opt:hover{border-color:#3b5a86;background:#1f2838}
+  .opt .mark{font-weight:700;min-width:18px}
+  .opt.sel{background:var(--sel);border-color:#3b82f6}
+  .reveal .opt.correct{background:var(--okbg);border-color:var(--ok)}
+  .reveal .opt.wrong{background:var(--badbg);border-color:var(--bad)}
+  .reveal .opt.correct .mark::after{content:" ✓";color:var(--ok)}
+  .reveal .opt.wrong .mark::after{content:" ✗";color:var(--bad)}
+  .qstatus{font-size:12px;font-weight:700;margin-top:8px;display:none}
+  .reveal .qstatus{display:block}
+  .qstatus.good{color:var(--ok)} .qstatus.bad{color:var(--bad)}
+  code,.mono{font-family:"Cascadia Code",Consolas,monospace}
+  footer{text-align:center;color:var(--muted);font-size:12.5px;padding:24px}
+  @media print{.toolbar,header .sub{display:none}.opt{cursor:default}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Logică Matematică și Computațională</h1>
+  <p>Test de autoevaluare — 120 de grile (model de examen, Partea III)</p>
+  <p class="sub">Anul I, Sem. II · bazat pe materialul complet de curs + seminar</p>
+</header>
+
+<div class="wrap">
+  <div class="notice">
+    <b>Instrucțiuni.</b> Fiecare grilă valorează <b>0,5 puncte</b>. La fiecare întrebare
+    este indicat numărul de răspunsuri corecte (<i>1</i> sau <i>2</i>). Selectează variantele,
+    apoi apasă <b>„Arată răspunsurile”</b> pentru corectare automată.
+    <br><b>Notații:</b>
+    <code>∼</code> echivalență logică (LP) · <code>⊨⊨</code> logic echivalent (LOI) ·
+    <code>⊨</code> consecință semantică / model · <code>⊢</code> deducție sintactică ·
+    <code>□</code> clauza vidă · <code>FNC/FND</code> forme normale.
+  </div>
+
+  <div class="toolbar">
+    <button class="btn-primary" onclick="reveal()">Arată răspunsurile</button>
+    <button class="btn-ghost" onclick="resetAll()">Resetează</button>
+    <div class="score" id="score"></div>
+  </div>
+
+  <div id="quiz"></div>
+</div>
+
+<footer>Generat pentru pregătirea examenului LMC · 120 întrebări tip grilă</footer>
+
+<script>
+const Q = [
+/* ===== 1. Limbajul LP — sintaxă ===== */
+{s:"Limbajul LP — sintaxă",t:"care dintre următoarele expresii este formulă a LP?",k:1,
+ o:["v1¬→(v2)","¬v1v2","(¬(v1 → v2))","(v1 → → v2)","→v1v2"],c:[2]},
+{t:"Mulțimea simbolurilor LP este Sim = V ∪ {¬, →, (, )}. Care afirmație este adevărată?",k:1,
+ o:["∧ este simbol primitiv al LP","↔ ∈ Sim","→ ∈ Sim","∃ ∈ Sim","∨ este simbol primitiv al LP"],c:[2]},
+{t:"Conectorul derivat ∨ este introdus prin abrevierea (φ ∨ ψ) :=",k:1,
+ o:["((¬φ) → ψ)","(¬(φ → ψ))","((φ → ψ) ∧ (ψ → φ))","(¬(φ → (¬ψ)))","(φ → (¬ψ))"],c:[0]},
+{t:"Conectorul derivat ∧ este introdus prin abrevierea (φ ∧ ψ) :=",k:1,
+ o:["((¬φ) → ψ)","(¬(φ → (¬ψ)))","(¬(¬φ → ψ))","((φ → ψ))","((¬φ) → (¬ψ))"],c:[1]},
+{t:"Fie φ = ((v1 → v2) → (¬v1)). Care dintre următoarele sunt subformule ale lui φ?",k:2,
+ o:["v1","(¬v2)","(v1 → v2)","(v2 → v1)","¬(v1 → v2)"],c:[0,2]},
+{t:"Câți conectori logici are formula φ = (¬(v1 → v2)) → v3 (adică c(φ))?",k:1,
+ o:["2","3","4","1","5"],c:[1]},
+{t:"Pentru a demonstra prin inducție pe formule că orice formulă are proprietatea P, este suficient să arătăm:",k:1,
+ o:["variabilele au P; dacă φ are P atunci ¬φ are P; dacă φ,ψ au P atunci φ→ψ are P",
+    "doar că variabilele au P","doar pasul pentru →","că P se păstrează la negație",
+    "că o formulă fixată are P"],c:[0]},
+{t:"Conform citirii unice, o formulă φ are exact una dintre forme. Care formă NU este printre alternativele citirii unice?",k:1,
+ o:["φ = v cu v∈V","φ = (¬ψ)","φ = (ψ → χ)","φ = (ψ ∧ χ)","niciuna"],c:[3]},
+{t:"Despre expresii ale LP, care afirmație este adevărată?",k:1,
+ o:["lungimea unei expresii = numărul simbolurilor din ea","Sim0 = ∅",
+    "expresia vidă are lungimea 1","orice expresie este formulă","Expr ⊊ Form"],c:[0]},
+{t:"Care dintre următoarele sunt formule ale LP?",k:2,
+ o:["(¬v0)","((v1 → v2) → (¬v1))","→ v0 v1","(v0 →)","()v0"],c:[0,1]},
+
+/* ===== 2. Semantica LP ===== */
+{s:"Semantica LP",t:"p → q = 0 dacă și numai dacă:",k:1,
+ o:["p = 1 și q = 0","p = 0 și q = 1","p = q = 1","p = q = 0","p = 0 și q = 0"],c:[0]},
+{t:"O evaluare e este model al formulei φ dacă:",k:1,
+ o:["e⁺(φ) = 1","e⁺(φ) = 0","e(φ) = 1","φ ∈ e","e este injectivă"],c:[0]},
+{t:"φ este tautologie dacă și numai dacă:",k:1,
+ o:["¬φ este nesatisfiabilă","¬φ este tautologie","φ este satisfiabilă","φ are exact un model","¬φ este satisfiabilă"],c:[0]},
+{t:"φ este nesatisfiabilă dacă și numai dacă:",k:1,
+ o:["¬φ este tautologie","φ este tautologie","φ este satisfiabilă","¬φ este nesatisfiabilă","φ are un model"],c:[0]},
+{t:"Fie φ = v0 → v0. Care afirmații sunt adevărate?",k:2,
+ o:["φ este tautologie","¬φ este nesatisfiabilă","φ este nesatisfiabilă","φ are exact un model","φ ∼ ⊥"],c:[0,1]},
+{t:"Dacă Var(φ) = {x1,…,xk}, tabelul de adevăr al lui φ are câte linii?",k:1,
+ o:["2ᵏ","k²","2k","k","2ᵏ⁻¹"],c:[0]},
+{t:"ψ ⊨ φ (φ este consecință semantică a lui ψ) dacă și numai dacă:",k:1,
+ o:["Mod(ψ) ⊆ Mod(φ)","Mod(φ) ⊆ Mod(ψ)","Mod(ψ) = Mod(φ)","Mod(ψ) ∩ Mod(φ) = ∅","Var(ψ) ⊆ Var(φ)"],c:[0]},
+{t:"φ ∼ ψ (logic echivalente) dacă și numai dacă:",k:1,
+ o:["Mod(φ) = Mod(ψ)","⊨ φ → ψ","Mod(φ) ⊆ Mod(ψ)","φ și ψ au aceleași variabile","⊨ φ ∨ ψ"],c:[0]},
+{t:"Conform Propoziției 1.16, ψ ⊨ φ dacă și numai dacă:",k:1,
+ o:["⊨ ψ → φ","⊨ φ → ψ","⊨ ψ ↔ φ","⊨ ψ ∧ φ","⊨ ψ ∨ φ"],c:[0]},
+{t:"Care dintre următoarele sunt legi ale lui De Morgan (echivalențe corecte)?",k:2,
+ o:["¬(φ ∨ ψ) ∼ ¬φ ∧ ¬ψ","¬(φ ∧ ψ) ∼ ¬φ ∨ ¬ψ","¬(φ ∨ ψ) ∼ ¬φ ∨ ¬ψ","¬(φ ∧ ψ) ∼ ¬φ ∧ ¬ψ","¬(φ → ψ) ∼ ¬φ → ¬ψ"],c:[0,1]},
+{t:"Contrapoziția: φ → ψ ∼ ?",k:1,
+ o:["¬ψ → ¬φ","¬φ → ¬ψ","ψ → φ","¬φ → ψ","φ → ¬ψ"],c:[0]},
+{t:"Care dintre următoarele sunt tautologii (pentru orice φ)?",k:2,
+ o:["φ ∨ ¬φ","¬(φ ∧ ¬φ)","φ ∧ ¬φ","φ → ¬φ","φ ↔ ¬φ"],c:[0,1]},
+{t:"Regula modus ponens, exprimată ca consecință semantică:",k:1,
+ o:["φ ∧ (φ → ψ) ⊨ ψ","ψ ∧ (φ → ψ) ⊨ φ","φ ∧ ψ ⊨ φ → ψ","¬ψ ⊨ φ → ψ","ψ ⊨ ¬φ → ψ"],c:[0]},
+{t:"Exportarea și importarea: φ → (ψ → χ) ∼ ?",k:1,
+ o:["(φ ∧ ψ) → χ","(φ ∨ ψ) → χ","(φ → ψ) → χ","φ → (ψ ∧ χ)","(φ → ψ) ∧ (φ → χ)"],c:[0]},
+{t:"Care dintre următoarele legi de distributivitate sunt corecte?",k:2,
+ o:["φ ∧ (ψ ∨ χ) ∼ (φ ∧ ψ) ∨ (φ ∧ χ)","φ ∨ (ψ ∧ χ) ∼ (φ ∨ ψ) ∧ (φ ∨ χ)",
+    "φ ∧ (ψ ∨ χ) ∼ (φ ∨ ψ) ∧ (φ ∨ χ)","φ → (ψ ∧ χ) ∼ (φ → ψ) ∨ (φ → χ)","φ ∨ (φ ∧ ψ) ∼ ψ"],c:[0,1]},
+
+/* ===== 3. Echivalențe și substituție LP ===== */
+{s:"Echivalențe, substituție (LP)",t:"φ → ψ este echivalentă cu:",k:1,
+ o:["¬φ ∨ ψ","φ ∧ ¬ψ","¬φ ∧ ψ","φ ∨ ¬ψ","¬(¬φ ∨ ψ)"],c:[0]},
+{t:"Care dintre următoarele sunt echivalente cu φ → ψ?",k:2,
+ o:["¬φ ∨ ψ","¬(φ ∧ ¬ψ)","φ ∧ ¬ψ","ψ → φ","¬φ ∧ ψ"],c:[0,1]},
+{t:"Legea dublei negații: φ ∼ ?",k:1,
+ o:["¬¬φ","¬φ","φ → ¬φ","¬φ → φ","¬(φ ∨ ¬φ)"],c:[0]},
+{t:"Care sunt echivalențe corecte (idempotență)?",k:2,
+ o:["φ ∼ φ ∧ φ","φ ∼ φ ∨ φ","φ ∼ φ ∧ ψ","φ ∼ φ ∨ ψ","φ ∧ (φ ∨ ψ) ∼ ψ"],c:[0,1]},
+{t:"Legea slăbirii — care este tautologie?",k:1,
+ o:["(φ ∧ ψ) → φ","φ → (φ ∧ ψ)","(φ ∨ ψ) → φ","φ ∧ ψ","ψ → (φ ∧ ψ)"],c:[0]},
+{t:"Fie φ = (v1 → v2) → ¬(v1 → v2), χ = v1 → v2, χ′ = v4. Atunci substituția φ_χ(χ′) =",k:1,
+ o:["v4 → ¬v4","(v4 → v2) → ¬(v4 → v2)","¬v4 → v4","v4 → v4","(v1 → v4) → ¬(v1 → v4)"],c:[0]},
+{t:"Dacă φ este tautologie, v o variabilă și χ o formulă (Prop. 1.20), atunci:",k:1,
+ o:["φ_v(χ) este tautologie","φ_v(χ) este nesatisfiabilă","φ_v(χ) ∼ χ","φ_v(χ) e satisfiabilă, dar nu tautologie","nu se poate spune nimic"],c:[0]},
+{t:"Conform Propoziției 1.19, dacă χ ∼ χ′ atunci:",k:1,
+ o:["φ ∼ φ_χ(χ′)","φ_χ(χ′) ∼ χ′","φ ∼ χ","φ este tautologie ddacă χ este tautologie","χ = χ′"],c:[0]},
+{t:"Notațiile pentru ⊤ și ⊥. Care afirmație este corectă?",k:1,
+ o:["⊤ := v0 → v0 și ⊥ := ¬(v0 → v0)","⊤ := ¬(v0 → v0)","⊥ este tautologie","⊤ este nesatisfiabilă","φ tautologie ddacă φ ∼ ⊥"],c:[0]},
+{t:"Pentru conjuncții/disjuncții finite, care afirmații sunt adevărate?",k:2,
+ o:["e⁺(φ1 ∧ … ∧ φn) = 1 ddacă e⁺(φi) = 1 pentru orice i",
+    "e⁺(φ1 ∨ … ∨ φn) = 1 ddacă există i cu e⁺(φi) = 1",
+    "e⁺(φ1 ∧ … ∧ φn) = 1 ddacă există i cu e⁺(φi) = 1",
+    "e⁺(φ1 ∨ … ∨ φn) = 1 ddacă e⁺(φi) = 1 pentru orice i",
+    "¬(φ1 ∨ … ∨ φn) ∼ ¬φ1 ∨ … ∨ ¬φn"],c:[0,1]},
+
+/* ===== 4. FND / FNC, funcții booleene ===== */
+{s:"FND / FNC, funcții booleene",t:"Un literal este:",k:1,
+ o:["o variabilă sau negația unei variabile","o disjuncție de variabile","o conjuncție de variabile","orice formulă","doar o variabilă"],c:[0]},
+{t:"O formulă este în formă normală conjunctivă (FNC) dacă este:",k:1,
+ o:["o conjuncție de disjuncții de literali","o disjuncție de conjuncții de literali","o conjuncție de variabile","o implicație","o negație de conjuncții"],c:[0]},
+{t:"O formulă este în formă normală disjunctivă (FND) dacă este:",k:1,
+ o:["o disjuncție de conjuncții de literali","o conjuncție de disjuncții de literali","o disjuncție de variabile","o echivalență","o conjuncție de implicații"],c:[0]},
+{t:"Care dintre următoarele formule sunt în FNC?",k:2,
+ o:["(v0 ∨ v1) ∧ (v3 ∨ v5) ∧ (¬v20 ∨ ¬v15 ∨ ¬v34)","v1 ∧ ¬v5 ∧ v4",
+    "(¬v9 ∧ v1) ∨ v24","(v1 ∨ v2) ∧ ((v1 ∧ v3) ∨ (v4 ∧ v5))","¬(v1 ∨ v2)"],c:[0,1]},
+{t:"Care dintre următoarele formule sunt ATÂT în FND, cât și în FNC?",k:2,
+ o:["v1 ∧ ¬v5 ∧ v4","¬v10 ∨ v20 ∨ v4","(v1 ∨ v2) ∧ (v3 ∨ v5)","(¬v9 ∧ v1) ∨ v24","(v1 ∨ v2) ∧ ((v1 ∧ v3) ∨ (v4 ∧ v5))"],c:[0,1]},
+{t:"O funcție booleană este o funcție de forma:",k:1,
+ o:["F : {0,1}ⁿ → {0,1}, n ≥ 1","F : {0,1} → ℕ","F : ℕ → {0,1}","F : Form → Form","orice funcție"],c:[0]},
+{t:"Teorema 1.30 afirmă că pentru orice funcție booleană H:",k:1,
+ o:["există o formulă φ în FND a.î. H = Fφ","există o formulă unică","nu există nicio formulă","există formulă doar dacă H e constantă","există formulă în FNC, dar nu în FND"],c:[0]},
+{t:"Funcția asociată Fφ este constantă 1 dacă și numai dacă:",k:1,
+ o:["φ este tautologie","φ este nesatisfiabilă","φ este satisfiabilă","φ are exact un model","φ ∼ ⊥"],c:[0]},
+{t:"Funcția asociată Fφ este constantă 0 dacă și numai dacă:",k:1,
+ o:["φ este nesatisfiabilă","φ este tautologie","φ este satisfiabilă","φ ∼ ⊤","φ are un model"],c:[0]},
+{t:"Fie φ, ψ cu Var(φ) = Var(ψ). Care afirmații sunt adevărate?",k:2,
+ o:["φ ⊨ ψ ddacă Fφ ≤ Fψ","φ ∼ ψ ddacă Fφ = Fψ","φ ∼ ψ ddacă Fφ ≤ Fψ","φ = ψ ddacă Fφ = Fψ","φ ∼ ψ și Fφ ≠ Fψ pot avea loc simultan"],c:[0,1]},
+{t:"În algoritmul de aducere la FNC/FND, Pasul 1 constă în:",k:1,
+ o:["înlocuirea implicațiilor și echivalențelor","eliminarea dublelor negații","distribuirea conjuncției","eliminarea literalilor","eliminarea parantezelor"],c:[0]},
+{t:"Teorema 1.32 afirmă că:",k:1,
+ o:["orice formulă este echivalentă cu o formulă în FND și cu una în FNC","doar tautologiile au FNC","nu orice formulă are FND","FND și FNC sunt unice","doar formulele satisfiabile au FND"],c:[0]},
+
+/* ===== 5. Clauze și rezoluție ===== */
+{s:"Clauze și rezoluție",t:"O clauză este:",k:1,
+ o:["o mulțime finită de literali","o conjuncție de literali","o mulțime de variabile","o formulă în FNC","o disjuncție de clauze"],c:[0]},
+{t:"Clauza vidă □ := ∅ este:",k:1,
+ o:["nesatisfiabilă","validă","satisfiabilă","trivială","cu un model"],c:[0]},
+{t:"Despre clauze, care afirmații sunt adevărate?",k:2,
+ o:["orice clauză nevidă este satisfiabilă","o clauză este validă ddacă este trivială","clauza vidă este satisfiabilă","orice clauză este validă","o clauză trivială este nesatisfiabilă"],c:[0,1]},
+{t:"O clauză C este trivială dacă și numai dacă:",k:1,
+ o:["există un literal L a.î. L ∈ C și Lᶜ ∈ C","C = ∅","C are un singur literal","C are doar literali pozitivi","C nu are model"],c:[0]},
+{t:"Dacă mulțimea de clauze S conține clauza vidă □, atunci:",k:1,
+ o:["S este nesatisfiabilă","S este validă","S este satisfiabilă","S este trivială","S = ∅"],c:[0]},
+{t:"Mulțimea vidă de clauze ∅ este:",k:1,
+ o:["validă","nesatisfiabilă","conține □","fără model","echivalentă cu {□}"],c:[0]},
+{t:"Fie C1 = {v1, v2, ¬v5}, C2 = {v1, ¬v2, v100, v5}. Luând L = ¬v5, rezolventul este:",k:1,
+ o:["{v1, v2, ¬v2, v100}","{v1, ¬v5, v100, v5}","{v1, v2, v100}","□","{v1, v2, ¬v2, v100, ¬v5, v5}"],c:[0]},
+{t:"Fie C1 = {v7}, C2 = {¬v7}. Un rezolvent al lor este:",k:1,
+ o:["□","{v7, ¬v7}","{v7}","mulțimea vidă de clauze ∅","nu există rezolvent"],c:[0]},
+{t:"Teorema de corectitudine a rezoluției afirmă că:",k:1,
+ o:["dacă □ se derivează prin rezoluție din S, atunci S este nesatisfiabilă",
+    "dacă S este nesatisfiabilă, atunci □ ∈ S","rezoluția este incompletă",
+    "orice rezolvent este o tautologie","dacă S este satisfiabilă, □ se derivează din S"],c:[0]},
+{t:"Conform Propoziției 1.46, despre rezoluție sunt adevărate:",k:2,
+ o:["pentru orice evaluare e, e ⊨ S implică e ⊨ Res(S)",
+    "orice model al lui S satisface orice rezolvent al unor clauze din S",
+    "e ⊨ Res(S) implică e ⊨ S","Res(S) ⊆ S","Res(S) este întotdeauna nevidă"],c:[0,1]},
+{t:"Algoritmul Davis-Putnam (DP) se termină după cel mult:",k:1,
+ o:["|Var(S)| pași","|S| pași","2^|Var(S)| pași","un număr infinit de pași","|Var(S)|² pași"],c:[0]},
+{t:"Algoritmul DP este corect și complet: S este nesatisfiabilă dacă și numai dacă:",k:1,
+ o:["□ ∈ S_{N+1}","S_{N+1} = ∅","S_{N+1} conține o clauză trivială","S_{N+1} = S","□ ∉ S_{N+1}"],c:[0]},
+{t:"În algoritmul DP, dacă S_{i+1} = ∅, atunci:",k:1,
+ o:["S este satisfiabilă","S este nesatisfiabilă","algoritmul continuă","□ ∈ S_{i+1}","S este trivială"],c:[0]},
+
+/* ===== 6. Sintaxa LP (sistemul Hilbert) ===== */
+{s:"Sintaxa LP (sistemul Hilbert)",t:"Axioma logică (A1) a LP are forma:",k:1,
+ o:["φ → (ψ → φ)","(φ → (ψ → χ)) → ((φ → ψ) → (φ → χ))","(¬ψ → ¬φ) → (φ → ψ)","φ → φ","¬¬φ → φ"],c:[0]},
+{t:"Axioma logică (A3) a LP are forma:",k:1,
+ o:["(¬ψ → ¬φ) → (φ → ψ)","(φ → ψ) → (¬ψ → ¬φ)","φ → (ψ → φ)","(φ → (ψ → χ)) → ((φ → ψ) → (φ → χ))","¬φ → (φ → ψ)"],c:[0]},
+{t:"Singura regulă de deducție a sistemului Hilbert pentru LP este:",k:1,
+ o:["modus ponens","∃-introducerea","generalizarea","modus tollens","rezoluția"],c:[0]},
+{t:"Notația Γ ⊢ φ înseamnă:",k:1,
+ o:["φ este Γ-teoremă","φ este tautologie","φ ∈ Γ","Γ ⊨ φ și atât","φ este axiomă"],c:[0]},
+{t:"Teorema deducției afirmă că:",k:1,
+ o:["Γ ∪ {φ} ⊢ ψ dacă și numai dacă Γ ⊢ φ → ψ",
+    "Γ ⊢ φ → ψ ddacă Γ ⊢ φ și Γ ⊢ ψ","Γ ⊢ φ ddacă ⊨ φ",
+    "Γ ∪ {φ} ⊢ ψ ddacă Γ ⊢ ψ → φ","Γ ⊢ φ ∧ ψ ddacă Γ ⊢ φ → ψ"],c:[0]},
+{t:"Despre teorema ⊢ φ → φ, care afirmație este adevărată?",k:1,
+ o:["⊢ φ → φ pentru orice formulă φ","φ → φ nu este teoremă","φ → φ este axiomă","doar ⊢ v0 → v0","φ → φ este nesatisfiabilă"],c:[0]},
+{t:"Conform Propoziției 1.54, care afirmații sunt adevărate?",k:2,
+ o:["Γ ⊆ Δ implică Thm(Γ) ⊆ Thm(Δ)","Thm ⊆ Thm(Γ)","Thm(Γ) ⊆ Thm pentru orice Γ","Γ ⊆ Δ implică Thm(Δ) ⊆ Thm(Γ)","Thm(Thm(Γ)) ⊋ Thm(Γ)"],c:[0,1]},
+{t:"Γ ⊢ φ dacă și numai dacă există o submulțime finită Σ ⊆ Γ a.î.:",k:1,
+ o:["Σ ⊢ φ","Σ ⊨ φ","Σ = Γ","φ ∈ Σ","Σ ⊢ ¬φ"],c:[0]},
+{t:"Teorema de corectitudine pentru LP afirmă că, pentru orice φ:",k:1,
+ o:["⊢ φ implică ⊨ φ","⊨ φ implică ⊢ φ","⊢ φ ddacă φ ∈ Γ","orice tautologie este axiomă","⊢ φ implică φ nesatisfiabilă"],c:[0]},
+{t:"Teorema de completitudine pentru LP afirmă că, pentru orice φ:",k:1,
+ o:["⊢ φ dacă și numai dacă ⊨ φ","⊢ φ implică ⊨ φ (doar)","⊨ φ implică φ axiomă","orice formulă este teoremă","⊢ φ ddacă φ satisfiabilă"],c:[0]},
+{t:"O mulțime Γ este inconsistentă dacă și numai dacă:",k:1,
+ o:["Γ ⊢ φ pentru orice formulă φ","există φ cu Γ ⊬ φ","Γ = ∅","Γ este satisfiabilă","Γ ⊢ ⊤"],c:[0]},
+{t:"Conform Propoziției 1.80, Γ este inconsistentă dacă și numai dacă (alegeți afirmațiile echivalente):",k:2,
+ o:["există ψ a.î. Γ ⊢ ψ și Γ ⊢ ¬ψ","Γ ⊢ ⊥","Γ are un model","Γ ⊆ Thm","Γ este consistentă"],c:[0,1]},
+{t:"Teorema de completitudine tare (versiunea 1) afirmă că, pentru orice Γ:",k:1,
+ o:["Γ este consistentă dacă și numai dacă Γ este satisfiabilă","Γ consistentă implică Γ nesatisfiabilă","Γ inconsistentă ddacă satisfiabilă","orice Γ este consistentă","Γ ⊢ φ ddacă φ tautologie"],c:[0]},
+{t:"Teorema de completitudine tare (versiunea 2) afirmă că, pentru orice Γ și φ:",k:1,
+ o:["Γ ⊢ φ dacă și numai dacă Γ ⊨ φ","Γ ⊢ φ ddacă ⊨ φ","Γ ⊨ φ implică φ ∈ Γ","⊢ φ ddacă Γ ⊨ φ","Γ ⊢ φ implică Γ inconsistentă"],c:[0]},
+{t:"Despre mulțimi consistente, care afirmații sunt adevărate?",k:2,
+ o:["∅ este consistentă","mulțimea teoremelor Thm este consistentă","orice mulțime este consistentă","dacă Γ ⊆ Δ și Δ consistentă, atunci Γ inconsistentă","dacă Γ inconsistentă și Γ ⊆ Δ, atunci Δ consistentă"],c:[0,1]},
+
+/* ===== 7. LOI: limbaj, termeni, formule ===== */
+{s:"Logica de ordinul I — limbaj",t:"Pe lângă simbolurile logice, un limbaj de ordinul I conține:",k:1,
+ o:["simboluri de relații, de funcții, de constante și o funcție aritate","doar variabile","doar conectori","∀ și ∃ ca simboluri ne-logice","tabele de adevăr"],c:[0]},
+{t:"Care dintre următoarele sunt simboluri LOGICE ale unui limbaj L?",k:2,
+ o:["= (egalitatea)","∀","simbolurile de relații R","simbolurile de constante","simbolurile de funcții"],c:[0,1]},
+{t:"Cuantificatorul existențial este introdus prin abrevierea:",k:1,
+ o:["∃xφ := (¬∀x(¬φ))","∃xφ := ∀x(¬φ)","∃xφ := (¬∀xφ)","∃xφ := ∀xφ","∃xφ := (¬∀xφ → φ)"],c:[0]},
+{t:"Un termen t se numește închis dacă:",k:1,
+ o:["Var(t) = ∅","t este variabilă","t conține ∀","t este formulă","t = c pentru o constantă c"],c:[0]},
+{t:"Conform citirii unice a termenilor, un termen poate avea (printre altele) una dintre formele:",k:2,
+ o:["t = v (variabilă)","t = ft1…tm cu f ∈ Fm","t = (¬s)","t = (s → u)","t = ∀x s"],c:[0,1]},
+{t:"O formulă atomică a lui L are forma:",k:1,
+ o:["(s = t) sau (Rt1…tm)","(¬φ)","(φ → ψ)","(∀xφ)","ft1…tm"],c:[0]},
+{t:"Care NU este o regulă PRIMITIVĂ de formare a formulelor LOI?",k:1,
+ o:["dacă φ este formulă, atunci (∃xφ) este formulă","dacă φ este formulă, atunci (¬φ) este formulă","orice formulă atomică este formulă","dacă φ,ψ formule, atunci (φ→ψ) e formulă","dacă φ e formulă, atunci (∀xφ) e formulă"],c:[0]},
+{t:"În limbajul egalității L₌ (R = F = C = ∅), structurile sunt:",k:1,
+ o:["mulțimile nevide","grupurile","grafurile","mulțimile ordonate","spațiile vectoriale"],c:[0]},
+{t:"În Lₐᵣ = (<; +, ×, S; 0), aritatea simbolului S este:",k:1,
+ o:["1","2","0","3","nedefinită"],c:[0]},
+{t:"Enunțul ∃x∃y∃z(¬(x=y) ∧ ¬(y=z) ∧ ¬(z=x)) exprimă faptul că:",k:1,
+ o:["universul are cel puțin trei elemente","universul are exact trei elemente","universul are cel mult trei elemente","universul este infinit","egalitatea este tranzitivă"],c:[0]},
+{t:"În definiția unei L-structuri A = (A, Fᴬ, Rᴬ, Cᴬ), universul A:",k:1,
+ o:["este o mulțime nevidă","poate fi vidă","este întotdeauna finită","este {0,1}","este mulțimea formulelor"],c:[0]},
+{t:"În limbajul grupurilor L_Gr = (∗, ⁻¹, e), simbolul ⁻¹ are aritatea:",k:1,
+ o:["1","2","0","3","variabilă"],c:[0]},
+
+/* ===== 8. Semantica LOI ===== */
+{s:"Semantica LOI",t:"Interpretarea termenului t = ft1…tm într-o structură A sub evaluarea e este:",k:1,
+ o:["tᴬ(e) = fᴬ(t1ᴬ(e), …, tmᴬ(e))","tᴬ(e) = e(f)","tᴬ(e) = fᴬ","tᴬ(e) = f(e)","nedefinită"],c:[0]},
+{t:"(∀xφ)ᴬ(e) = 1 dacă și numai dacă:",k:1,
+ o:["pentru orice a ∈ A, φᴬ(e_{x↦a}) = 1","există a ∈ A cu φᴬ(e_{x↦a}) = 1","φᴬ(e) = 1","pentru orice evaluare e","φ este tautologie"],c:[0]},
+{t:"(∃xφ)ᴬ(e) = 1 dacă și numai dacă:",k:1,
+ o:["există a ∈ A cu φᴬ(e_{x↦a}) = 1","pentru orice a ∈ A, φᴬ(e_{x↦a}) = 1","φᴬ(e) = 1","A este infinită","φ este validă"],c:[0]},
+{t:"O formulă φ este (logic) validă dacă:",k:1,
+ o:["A ⊨ φ pentru orice L-structură A","există A cu A ⊨ φ","A ⊨ φ[e] pentru o evaluare e","φ este tautologie","φ este satisfiabilă"],c:[0]},
+{t:"Despre tautologii și formule valide în LOI, care afirmații sunt adevărate?",k:2,
+ o:["orice tautologie este validă","x = x este validă, dar nu este tautologie","orice formulă validă este tautologie","x = x este tautologie","nicio tautologie nu este validă"],c:[0,1]},
+{t:"¬∃xφ este logic echivalentă cu:",k:1,
+ o:["∀x¬φ","∃x¬φ","¬∀x¬φ","∀xφ","∃xφ"],c:[0]},
+{t:"¬∀xφ este logic echivalentă cu:",k:1,
+ o:["∃x¬φ","∀x¬φ","¬∃xφ","∃xφ","∀xφ"],c:[0]},
+{t:"Care dintre următoarele sunt echivalențe logice valide (pentru orice φ, ψ)?",k:2,
+ o:["∀x(φ ∧ ψ) ⊨⊨ ∀xφ ∧ ∀xψ","∃x(φ ∨ ψ) ⊨⊨ ∃xφ ∨ ∃xψ","∀x(φ ∨ ψ) ⊨⊨ ∀xφ ∨ ∀xψ","∃x(φ ∧ ψ) ⊨⊨ ∃xφ ∧ ∃xψ","∀x∃yφ ⊨⊨ ∃y∀xφ"],c:[0,1]},
+{t:"Care dintre următoarele sunt consecințe semantice corecte (valide)?",k:2,
+ o:["∀xφ ⊨ ∃xφ","∀xφ ⊨ φ","∃xφ ⊨ ∀xφ","φ ⊨ ∀xφ","∀x∃yφ ⊨ ∃y∀xφ"],c:[0,1]},
+{t:"Conform Propoziției 2.29, ∃y∀xφ ⊨ ?",k:1,
+ o:["∀x∃yφ","∃x∀yφ","∀x∀yφ","¬∀x∃yφ","nimic (nu există consecință)"],c:[0]},
+{t:"Despre relația dintre ∀x∃yφ și ∃y∀xφ, care afirmație este adevărată?",k:1,
+ o:["∃y∀xφ ⊨ ∀x∃yφ, dar reciproca nu este adevărată în general","∀x∃yφ ⊨ ∃y∀xφ întotdeauna","cele două sunt logic echivalente","niciuna nu o implică pe cealaltă","∀x∃yφ este tautologie"],c:[0]},
+{t:"Conform Propoziției 2.45, dacă e1(v) = e2(v) pentru orice v ∈ FV(φ), atunci:",k:1,
+ o:["A ⊨ φ[e1] dacă și numai dacă A ⊨ φ[e2]","e1 = e2","φ este enunț","A ⊨ φ","φ este validă"],c:[0]},
+
+/* ===== 9. Variabile libere/legate, substituție LOI ===== */
+{s:"Variabile libere/legate, substituție (LOI)",t:"Fie φ = ∀x(x = y) → x = z. Mulțimea variabilelor libere FV(φ) este:",k:1,
+ o:["{x, y, z}","{y, z}","{x}","{y}","∅"],c:[0]},
+{t:"Pentru φ = ∀x(x = y) → x = z, variabilele legate sunt:",k:1,
+ o:["{x}","{x, y, z}","{y, z}","∅","{z}"],c:[0]},
+{t:"Definiția recursivă a variabilelor libere dă FV(∀xφ) =",k:1,
+ o:["FV(φ) \\ {x}","FV(φ) ∪ {x}","FV(φ)","{x}","Var(φ)"],c:[0]},
+{t:"O formulă φ se numește enunț (sentence) dacă:",k:1,
+ o:["FV(φ) = ∅","Var(φ) = ∅","φ nu conține cuantificatori","φ este în formă prenex","φ nu conține ="],c:[0]},
+{t:"Termenul u este substituibil pentru x în φ (x liberă pentru u în φ) — care situație garantează acest lucru?",k:1,
+ o:["u nu conține nicio variabilă","u conține x","φ conține ∀y cu y din u, sub care x apare liber","x apare legată în φ","u și φ au variabile comune care apar legate în φ"],c:[0]},
+{t:"Fie φ = ∃y¬(x = y) și u = y, deci φ_x(u) = ∃y¬(y = y). Care este problema substituției neglijente?",k:1,
+ o:["∀xφ este adevărată în structuri cu ≥2 elemente, dar φ_x(u) este nesatisfiabilă","φ_x(u) devine tautologie","φ nu este formulă","u nu este termen","nu apare nicio problemă"],c:[0]},
+{t:"Conform Propoziției 2.60, dacă u este substituibil pentru x în φ, care afirmații sunt valide?",k:2,
+ o:["⊨ ∀xφ → φ_x(u)","⊨ φ_x(u) → ∃xφ","⊨ φ_x(u) → ∀xφ","⊨ ∃xφ → φ_x(u)","⊨ ∀xφ ↔ φ_x(u)"],c:[0,1]},
+{t:"Conform Propoziției 2.61, dacă y nu apare în φ și x, y sunt distincte:",k:1,
+ o:["∀xφ ⊨⊨ ∀y φ_x(y)","∀xφ ⊨⊨ ∀yφ","∃xφ ⊨⊨ ∀y φ_x(y)","∀xφ = ∀y φ_x(y)","∀xφ ⊨⊨ φ_x(y)"],c:[0]},
+{t:"În general, formulele φ și φ_x(y) (cu x, y variabile):",k:1,
+ o:["NU sunt logic echivalente","sunt întotdeauna logic echivalente","sunt egale","au aceleași variabile legate","una este tautologie"],c:[0]},
+
+/* ===== 10. Forma prenex, Skolem ===== */
+{s:"Forma prenex, forma Skolem",t:"O formulă este în formă normală prenex dacă are forma:",k:1,
+ o:["Q1x1 … Qnxn ψ, cu ψ liberă de cuantificatori","o conjuncție de disjuncții de literali","fără cuantificatori","numai cu ∀","ψ Q1x1 … Qnxn"],c:[0]},
+{t:"Teorema de formă normală prenex afirmă că, pentru orice formulă φ:",k:1,
+ o:["există φ* prenex cu φ ⊨⊨ φ* și FV(φ) = FV(φ*)","doar enunțurile au formă prenex","φ* este unică","φ* nu este echivalentă cu φ","φ* are mai puține variabile libere decât φ"],c:[0]},
+{t:"Skolemizarea (pentru enunțuri în formă prenex) elimină:",k:1,
+ o:["cuantificatorii existențiali (introducând simboluri noi de funcție/constantă)","cuantificatorii universali","negațiile","implicațiile","simbolurile de funcții"],c:[0]},
+{t:"Fie φ = ∀y∃z P(y, z). O formă normală Skolem φ_Sk este:",k:1,
+ o:["∀y P(y, f(y)), unde f este simbol nou de funcție unară","∀y∀z P(y, z)","∃z∀y P(y, z)","∀y P(y, c), cu c constantă","P(y, z)"],c:[0]},
+{t:"Fie φ = ∃x∀y∀z R(x, y, z). O formă normală Skolem φ_Sk este:",k:1,
+ o:["∀y∀z R(c, y, z), cu c constantă nouă","∀y∀z R(f(y,z), y, z)","∀x∀y∀z R(x, y, z)","R(c, y, z)","∃x R(x, c, d)"],c:[0]},
+{t:"Conform Teoremei de formă normală Skolem, care afirmații sunt adevărate?",k:2,
+ o:["φ_Sk ⊨ φ (în limbajul extins L_Sk(φ))","φ este satisfiabilă dacă și numai dacă φ_Sk este satisfiabilă","φ ⊨⊨ φ_Sk întotdeauna","φ ⊨ φ_Sk","φ_Sk este validă"],c:[0,1]},
+
+/* ===== 11. Teorii, axiomatizabilitate, compacitate ===== */
+{s:"Teorii, axiomatizabilitate, compacitate",t:"O L-teorie T este:",k:1,
+ o:["o mulțime de enunțuri închisă la consecință semantică","o mulțime de formule oarecare","o singură formulă","o L-structură","o mulțime de tautologii"],c:[0]},
+{t:"Pentru o L-structură A și n ≥ 2, A ⊨ ∃≥n dacă și numai dacă:",k:1,
+ o:["A are cel puțin n elemente","A are exact n elemente","A are cel mult n elemente","A este infinită","A are n clase de echivalență"],c:[0]},
+{t:"Fie teoria grafurilor T = Th(Γ) cu Γ = {(IREFL), (SIM)}. Care afirmație este adevărată?",k:1,
+ o:["T este finit axiomatizabilă, iar modelele lui T sunt exact grafurile","T nu este axiomatizabilă","modelele lui T sunt mulțimile parțial ordonate","Γ are 3 axiome","T este inconsistentă"],c:[0]},
+{t:"Teorema de compacitate afirmă că o mulțime de enunțuri Γ:",k:1,
+ o:["este satisfiabilă ddacă orice submulțime finită a sa este satisfiabilă","este satisfiabilă ddacă Γ este finită","este întotdeauna satisfiabilă","este finită ddacă este satisfiabilă","este nesatisfiabilă ddacă este infinită"],c:[0]},
+{t:"Aplicații ale Teoremei de compacitate — care afirmații sunt adevărate?",k:2,
+ o:["clasa L-structurilor finite nu este axiomatizabilă","clasa L-structurilor infinite este axiomatizabilă, dar nu finit axiomatizabilă","clasa structurilor finite este finit axiomatizabilă","clasa structurilor infinite este finit axiomatizabilă","orice clasă de structuri este axiomatizabilă"],c:[0,1]},
+{t:"Existența unui model non-standard al teoriei Th(ℕ) se demonstrează folosind:",k:1,
+ o:["Teorema de compacitate","Teorema de corectitudine","rezoluția","algoritmul Davis-Putnam","tabele de adevăr"],c:[0]},
+
+/* ===== Întrebări suplimentare (mix) ===== */
+{s:"Întrebări suplimentare (mix)",t:"Fie Γ = {(vi → vi+1) ∧ (vi+1 → vi) | i ≥ 1}. Câte modele are Γ?",k:1,
+ o:["exact 4","exact 2","o infinitate","exact 1","niciun model"],c:[0]},
+{t:"Pentru Γ ⊆ Form nevidă, fie Γ̄ = {¬φ | φ ∈ Γ}. Care afirmație este adevărată pentru orice Γ?",k:1,
+ o:["Γ ∪ Γ̄ este nesatisfiabilă","Γ̄ este satisfiabilă dacă Γ este nesatisfiabilă","Mod(Γ) ≠ Mod(Γ̄)","Γ ∩ Γ̄ este nesatisfiabilă","e ∈ Mod(Γ̄) ddacă e ∉ Mod(Γ)"],c:[0]},
+{t:"Fie φ = (v0 ∧ v1 ∧ v2 ∧ v3) → v4. Care afirmații sunt adevărate?",k:2,
+ o:["φ ∼ v0 → (v1 → (v2 → (v3 → v4)))","¬v0 ∨ ¬v1 ∨ ¬v2 ∨ ¬v3 ∨ v4 este FND și FNC pentru φ","φ ⊨ v1 → v4","φ ⊨ (v0 ∨ v1 ∨ v2 ∨ v3) → v4","φ ∼ (((v0 → v1) → v2) → v3) → v4"],c:[0,1]},
+{t:"Fie S = {{v0,v1,¬v2},{v0,¬v1,v2},{¬v0,v1,v2},{¬v0,¬v2}}. Care afirmație este adevărată?",k:1,
+ o:["S este satisfiabilă","S este nesatisfiabilă","{v1} este rezolvent a două clauze din S","{v0} este rezolvent a două clauze din S","rulând DP pe S obținem □ ∈ S_{N+1}"],c:[0]},
+{t:"Fie L cu un singur simbol de funcție binară × și φ = ∀x∀y(x = y×y → ∀z(x = z×z → y = z)). Care afirmații sunt adevărate?",k:2,
+ o:["(ℕ, ·) ⊨ φ","φ ⊨⊨ ∀x∀y∀z(x = y×y → (x = z×z → y = z))","(ℚ, ·) ⊨ φ","φ ⊨⊨ ∀x∀y∃z(x = y×y → (x = z×z → y = z))","φ ⊨⊨ ∀x(∃y(x = y×y) → ∀z(x = z×z → y = z))"],c:[0,1]},
+{t:"Fie o evaluare e și definim e_{x↦a}. Care afirmație este corectă?",k:1,
+ o:["e_{x↦a}(v) = a dacă v = x, și e(v) altfel","e_{x↦a}(v) = a pentru orice v","e_{x↦a}(x) = e(x)","e_{x↦a} nu este o evaluare","e_{x↦a}(v) = e(a)"],c:[0]},
+{t:"Care dintre următoarele este formă normală prenex pentru ∃y(g(y,z)=c) ∧ ¬∃x(f(x)=d)?",k:1,
+ o:["∃y∀x(g(y,z)=c ∧ ¬(f(x)=d))","∀x∃y(g(y,z)=c ∧ ¬(f(x)=d))","∃y∃x(g(y,z)=c ∧ ¬(f(x)=d))","∀y∀x(g(y,z)=c ∧ ¬(f(x)=d))","∃x∀y(g(y,z)=c ∧ ¬(f(x)=d))"],c:[0]},
+{t:"Despre relația dintre sintaxă și semantică în LP, care afirmație este adevărată (Prop. 1.70)?",k:1,
+ o:["dacă e⁺(φ) = 1 atunci Var(φ)ᵉ ⊢ φ","dacă e⁺(φ) = 1 atunci ⊢ φ","dacă e⁺(φ) = 0 atunci Var(φ)ᵉ ⊢ φ","Var(φ)ᵉ ⊢ φ pentru orice e","e⁺(φ)=1 ddacă ⊢ φ"],c:[0]},
+{t:"Mod(Γ) pentru o mulțime de formule Γ este egală cu:",k:1,
+ o:["∩_{φ∈Γ} Mod(φ)","∪_{φ∈Γ} Mod(φ)","Mod(φ) pentru o φ ∈ Γ","mulțimea vidă","∩_{φ∈Γ} Mod(¬φ)"],c:[0]},
+{t:"Γ este nesatisfiabilă dacă și numai dacă (Prop. 1.77):",k:1,
+ o:["Γ ⊨ φ pentru orice formulă φ","Γ ⊨ φ pentru o singură φ","Γ are exact un model","Γ = ∅","Γ ⊨ ⊤ și atât"],c:[0]},
+{t:"Conform Propoziției 2.92 (L ⊆ L⁺, A⁺ extensie a lui A), pentru o formulă φ a lui L:",k:1,
+ o:["A ⊨ φ[e] dacă și numai dacă A⁺ ⊨ φ[e]","A ⊨ φ[e] implică A⁺ ⊭ φ[e]","φ nu este formulă în L⁺","tᴬ(e) ≠ tᴬ⁺(e) în general","A⁺ ⊨ φ[e] implică φ validă"],c:[0]},
+{t:"Clasa mulțimilor bine ordonate, în limbajul L< = (<):",k:1,
+ o:["nu este axiomatizabilă","este finit axiomatizabilă","este axiomatizabilă, dar nu finit","coincide cu clasa ordinilor totale","este Mod(IREFL, TRANZ)"],c:[0]},
+{t:"Teoria ordinii parțiale este axiomatizată de Γ = {(REFL), (ANTISIM), (TRANZ)}. Modelele ei sunt:",k:1,
+ o:["mulțimile parțial ordonate","grafurile","mulțimile total ordonate","relațiile de echivalență","mulțimile bine ordonate"],c:[0]},
+{t:"Conectorii ∨, ∧, ↔ și cuantificatorul ∃ în LOI sunt:",k:1,
+ o:["introduși prin abrevieri (conectori/cuantificator derivați)","simboluri logice primitive","simboluri ne-logice","simboluri de relații","părți ale signaturii"],c:[0]},
+{t:"O L-evaluare de adevăr F : FormL → {0,1} satisface (pentru orice φ, ψ):",k:2,
+ o:["F(¬φ) = ¬F(φ)","F(φ → ψ) = F(φ) → F(ψ)","F(∀xφ) = F(φ)","F(x = y) = 1 mereu","F(φ ∧ ψ) = F(φ) ∨ F(ψ)"],c:[0,1]},
+{t:"O teorie T este finit axiomatizabilă dacă:",k:1,
+ o:["T = Th(Γ) pentru o mulțime finită de enunțuri Γ","T este finită","T = Mod(Γ)","T conține un număr finit de tautologii","T este consistentă"],c:[0]},
+{t:"Pentru orice termeni s, t, u, care afirmații sunt valide?",k:2,
+ o:["⊨ t = t","⊨ s = t → t = s","⊨ s = t (pentru orice s, t)","⊨ t = t → s = u","⊨ ¬(t = t)"],c:[0,1]},
+{t:"O formulă universală este de forma:",k:1,
+ o:["∀x1…∀xn ψ, cu ψ liberă de cuantificatori","∃x1…∃xn ψ","Q1x1…Qnxn ψ cu Qi oarecare","o formulă atomică","o formulă fără variabile libere"],c:[0]},
+{t:"Conform Propoziției 2.111, pentru orice formulă φ:",k:1,
+ o:["Γ ⊢ φ dacă și numai dacă Γ ⊢ ∀φ (închiderea universală)","Γ ⊢ φ implică ⊢ φ","Γ ⊢ ∀φ implică φ este enunț","∀φ = φ","Γ ⊢ φ ddacă φ validă"],c:[0]},
+{t:"Conform Propoziției 2.108, pentru orice formulă φ și variabilă x:",k:1,
+ o:["Γ ⊢ φ dacă și numai dacă Γ ⊢ ∀xφ","Γ ⊢ φ implică Γ ⊢ ∃xφ și atât","Γ ⊢ ∀xφ implică ⊢ φ","∀xφ nu este Γ-teoremă","Γ ⊢ φ ddacă x ∉ FV(φ)"],c:[0]},
+{t:"Axiomele logice ale LOI includ (Definiția 2.99):",k:2,
+ o:["toate tautologiile","formulele de forma φ_x(t) → ∃xφ (substituție liberă)","toate enunțurile satisfiabile","negațiile axiomelor","doar (A1), (A2), (A3)"],c:[0,1]},
+{t:"Regulile de deducție ale sistemului LOI sunt:",k:2,
+ o:["modus ponens","∃-introducerea (din φ → ψ se inferă ∃xφ → ψ, dacă x ∉ FV(ψ))","generalizarea universală directă","modus tollens","rezoluția"],c:[0,1]},
+{t:"Teorema de completitudine pentru LOI (versiunea 2) afirmă că, pentru Γ și φ enunțuri:",k:1,
+ o:["Γ ⊢L φ dacă și numai dacă Γ ⊨L φ","Γ ⊢L φ implică Γ inconsistentă","Γ ⊨L φ implică φ ∈ Γ","⊢L φ ddacă φ este atomică","Γ ⊢L φ ddacă Γ finită"],c:[0]},
+{t:"Teorema de completitudine pentru LOI (versiunea 1) afirmă că o mulțime de enunțuri Γ:",k:1,
+ o:["este consistentă dacă și numai dacă este satisfiabilă","este consistentă ddacă este finită","este satisfiabilă ddacă este inconsistentă","este întotdeauna consistentă","este consistentă ddacă Γ ⊆ Th(∅)"],c:[0]},
+{t:"L⁺ este o extensie prin constante a lui L dacă:",k:1,
+ o:["R_L = R_{L⁺}, F_L = F_{L⁺} și C_L ⊆ C_{L⁺}","C_L = C_{L⁺} și R_L ⊆ R_{L⁺}","L⁺ = L","F_L ⊊ F_{L⁺}","L⁺ are mai puține simboluri"],c:[0]},
+{t:"O L-structură A se numește non-standard (pentru aritmetică) dacă:",k:1,
+ o:["există a ∈ A a.î. a ≠ Δ(n)ᴬ pentru orice n ∈ ℕ","A este finită","A = ℕ","A nu satisface Th(ℕ)","A are exact un element non-standard"],c:[0]},
+{t:"Conform Propoziției 2.87, dacă Γ are modele finite de cardinal oricât de mare, atunci:",k:1,
+ o:["Γ are un model infinit","Γ este nesatisfiabilă","Γ are doar modele finite","Γ este finit axiomatizabilă","Γ ⊨ ∃≥n este fals pentru un n"],c:[0]},
+{t:"Care dintre următoarele perechi de cuantificatori comută (sunt logic echivalente)?",k:2,
+ o:["∀x∀yφ ⊨⊨ ∀y∀xφ","∃x∃yφ ⊨⊨ ∃y∃xφ","∀x∃yφ ⊨⊨ ∃y∀xφ","∃x∀yφ ⊨⊨ ∀y∃xφ","∀x∃yφ ⊨⊨ ∀y∃xφ"],c:[0,1]},
+{t:"Pentru x ∉ FV(φ), care echivalențe sunt valide (Prop. 2.46, 2.47)?",k:2,
+ o:["φ ⊨⊨ ∀xφ","∀x(φ ∨ ψ) ⊨⊨ φ ∨ ∀xψ","φ ⊨⊨ ∃x¬φ","∀x(φ → ψ) ⊨⊨ φ → ∃xψ","∀xφ ⊨⊨ ∃x¬φ"],c:[0,1]},
+{t:"Pentru x ∉ FV(φ) (Prop. 2.47), ∀x(ψ → φ) este logic echivalentă cu:",k:1,
+ o:["∃xψ → φ","∀xψ → φ","φ → ∀xψ","∃xφ → ψ","∀x ψ → ∀x φ"],c:[0]},
+{t:"Conform Corolarului 2.93, pentru un enunț φ al lui L și A⁺ extensie a lui A:",k:1,
+ o:["A ⊨ φ dacă și numai dacă A⁺ ⊨ φ","A ⊨ φ implică A⁺ ⊭ φ","φ nu poate fi evaluată în A⁺","A⁺ ⊨ φ implică φ tautologie","enunțurile depind de evaluare"],c:[0]},
+{t:"Despre ∃≤n și ∃=n (n ≥ 1), care afirmații sunt corecte?",k:2,
+ o:["A ⊨ ∃≤n ddacă A are cel mult n elemente","A ⊨ ∃=n ddacă A are exact n elemente","∃≤n := ∃≥n+1","∃=n := ∃≤n ∨ ∃≥n","A ⊨ ∃≤n ddacă A este infinită"],c:[0,1]},
+{t:"O variantă φ′ a unei formule φ (Prop. 2.64) satisface:",k:1,
+ o:["φ ⊨⊨ φ′","φ′ = φ","φ ⊨ φ′ dar nu reciproc","φ′ are mai puține variabile libere","φ′ este enunț"],c:[0]},
+{t:"Teorema Tautologiei (Post) afirmă că dacă ψ este consecință tautologică a {φ1,…,φn} și Γ ⊢ φi pentru orice i, atunci:",k:1,
+ o:["Γ ⊢ ψ","Γ ⊨ ψ și atât","ψ este tautologie","ψ ∈ Γ","Γ este inconsistentă"],c:[0]},
+{t:"Dacă o formulă φ este consecință tautologică a lui Γ, atunci (Prop. 2.42):",k:1,
+ o:["Γ ⊨ φ","Γ ⊢ φ doar dacă Γ finită","φ este tautologie","φ este validă","Γ ⊨⊨ φ"],c:[0]},
+{t:"Fie φ un enunț. Pentru o L-structură A și evaluări e1, e2 (Prop. 2.49):",k:1,
+ o:["A ⊨ φ[e1] dacă și numai dacă A ⊨ φ[e2]","A ⊨ φ[e1] depinde esențial de e1","φ nu poate fi enunț","e1 = e2","A ⊨ φ ddacă FV(φ) ≠ ∅"],c:[0]},
+{t:"Th(Γ) (teoria generată de Γ) este (Prop. 2.75):",k:1,
+ o:["cea mai mică teorie T cu Γ ⊆ T","cea mai mare teorie","egală cu Γ","mulțimea modelelor lui Γ","o mulțime de structuri"],c:[0]},
+{t:"Conform Propoziției 2.81, A ⊨ {∃≥n | n ≥ 1} dacă și numai dacă:",k:1,
+ o:["A este o mulțime infinită","A este finită","A are cel puțin 2 elemente","A = ℕ","A este bine ordonată"],c:[0]},
+{t:"Care dintre următoarele este o tautologie a LOI (adevărată doar pe baza conectorilor)?",k:1,
+ o:["φ → (ψ → φ)","x = x","∀x φ → φ","∃x(x = x)","∀x∀y(x = y → y = x)"],c:[0]},
+{t:"Care afirmație despre satisfiabilitate este corectă?",k:1,
+ o:["φ este nesatisfiabilă dacă nu admite niciun model","φ este satisfiabilă ddacă este validă","orice formulă satisfiabilă este tautologie","φ nesatisfiabilă ddacă ¬φ nesatisfiabilă","φ validă ddacă satisfiabilă"],c:[0]},
+{t:"Forma clauzală Sφ a unei formule φ în FNC satisface (Prop. 1.41):",k:1,
+ o:["pentru orice evaluare e, e ⊨ φ dacă și numai dacă e ⊨ Sφ","Sφ are întotdeauna o singură clauză","Sφ = ∅","e ⊨ Sφ implică φ tautologie","Sφ depinde de evaluare"],c:[0]},
+{t:"Care dintre următoarele afirmații despre consecința semantică în LP sunt adevărate?",k:2,
+ o:["dacă Γ ⊆ Δ și Γ ⊨ φ, atunci Δ ⊨ φ","Cn(∅) este mulțimea tuturor tautologiilor","Γ ⊨ φ implică φ ∈ Γ","Mod(Γ) = ∅ pentru orice Γ nevidă","dacă Γ ⊨ φ atunci Γ este nesatisfiabilă"],c:[0,1]},
+{t:"Conform Propoziției 1.28(iii), există formule diferite φ, ψ a.î.:",k:1,
+ o:["Fφ = Fψ","Fφ ≤ Fψ și Fψ ≤ Fφ dar φ = ψ","Var(φ) = Var(ψ) mereu","φ ∼ ψ implică φ = ψ","Fφ ≠ Fψ și φ ∼ ψ"],c:[0]},
+{t:"Modus tollens, ca regulă de consecință semantică:",k:1,
+ o:["¬ψ ∧ (φ → ψ) ⊨ ¬φ","¬φ ∧ (φ → ψ) ⊨ ¬ψ","ψ ∧ (φ → ψ) ⊨ φ","¬ψ ⊨ φ","(φ → ψ) ⊨ ¬φ"],c:[0]},
+{t:"Tranzitivitatea implicației, ca regulă de consecință semantică:",k:1,
+ o:["(φ → ψ) ∧ (ψ → χ) ⊨ φ → χ","(φ → ψ) ∧ (φ → χ) ⊨ ψ → χ","(φ → ψ) ⊨ ψ → φ","(ψ → χ) ⊨ φ → χ","(φ → χ) ⊨ (φ → ψ) ∧ (ψ → χ)"],c:[0]},
+{t:"Negarea premizei: care este consecință semantică validă?",k:1,
+ o:["¬φ ⊨ φ → ψ","φ ⊨ φ → ψ","¬φ ⊨ ¬(φ → ψ)","φ → ψ ⊨ ¬φ","¬ψ ⊨ φ → ψ"],c:[0]},
+{t:"Afirmarea concluziei: care este consecință semantică validă?",k:1,
+ o:["ψ ⊨ φ → ψ","φ ⊨ φ → ψ","ψ ⊨ ¬(φ → ψ)","¬ψ ⊨ φ → ψ","φ → ψ ⊨ ψ"],c:[0]},
+{t:"Conform Propoziției 1.26, dacă φ este în FNC, φ = ⋀ᵢ ⋁ⱼ Lᵢⱼ, atunci ¬φ este echivalentă cu:",k:1,
+ o:["o formulă în FND: ⋁ᵢ ⋀ⱼ Lᶜᵢⱼ","o formulă în FNC: ⋀ᵢ ⋁ⱼ Lᶜᵢⱼ","φ însăși","⋀ᵢ ⋀ⱼ Lᵢⱼ","⋁ᵢ ⋁ⱼ Lᵢⱼ"],c:[0]},
+{t:"Despre interpretarea termenilor (Prop. 2.44), dacă e1(v) = e2(v) pentru orice v ∈ Var(t):",k:1,
+ o:["tᴬ(e1) = tᴬ(e2)","tᴬ(e1) ≠ tᴬ(e2)","t trebuie să fie închis","e1 = e2","t este variabilă"],c:[0]},
+{t:"Care dintre următoarele sunt adevărate despre teoria ordinii dense T = Th(Γ), Γ = {(IREFL),(TRANZ),(TOTAL),(DENS)}?",k:2,
+ o:["T este finit axiomatizabilă","modelele lui T sunt mulțimile dens ordonate","modelele lui T sunt grafurile","T nu este axiomatizabilă","Γ are 2 axiome"],c:[0,1]},
+{t:"Un L+-element a = cᴬ⁺ folosit în construcția modelului non-standard este non-standard deoarece:",k:1,
+ o:["a ≠ Δ(n)ᴬ pentru orice n ∈ ℕ","a = 0","a = Δ(n)ᴬ pentru un n","a nu aparține universului","a este standard"],c:[0]},
+{t:"Despre relația ∼ pe mulțimea formulelor LP, care afirmație este adevărată?",k:1,
+ o:["este o relație de echivalență pe Form","este o relație de ordine","nu este reflexivă","φ ∼ ψ implică φ = ψ","este antisimetrică"],c:[0]},
+{t:"Fie φ în FND. Conform Propoziției 1.26(ii), ¬φ este echivalentă cu o formulă în:",k:1,
+ o:["FNC","FND","forma prenex","forma Skolem","niciuna"],c:[0]}
+];
+
+/* Amestecă variantele fiecărei întrebări, astfel încât răspunsul corect
+   să nu fie mereu pe aceeași poziție. Etichetele A–E se reatribuie corect,
+   iar indicii răspunsurilor corecte sunt remapați. */
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+Q.forEach(q=>{
+  const perm = shuffle([...Array(q.o.length).keys()]); // poziția nouă p ține vechiul indice perm[p]
+  q.o = perm.map(idx=>q.o[idx]);
+  q.c = q.c.map(oldIdx=>perm.indexOf(oldIdx)).sort((a,b)=>a-b);
+});
+
+const quiz = document.getElementById('quiz');
+let revealed = false;
+let curSection = null;
+
+Q.forEach((q, i) => {
+  if (q.s && q.s !== curSection){
+    curSection = q.s;
+    const h = document.createElement('h2');
+    h.className = 'section';
+    h.textContent = curSection;
+    quiz.appendChild(h);
+  }
+  const card = document.createElement('div');
+  card.className = 'q';
+  card.dataset.idx = i;
+  const labels = ['A','B','C','D','E'];
+  const corrTxt = q.c.length === 2 ? '2 răspunsuri corecte' : '1 răspuns corect';
+  card.innerHTML =
+    '<div class="head"><span class="num">('+'P'+(i+1)+')</span>'+
+    '<span class="meta">0,5 puncte · '+corrTxt+'</span></div>'+
+    '<div class="stmt">'+q.t+'</div>'+
+    q.o.map((opt,j)=>'<div class="opt" data-j="'+j+'"><span class="mark">'+labels[j]+':</span><span>'+opt+'</span></div>').join('')+
+    '<div class="qstatus"></div>';
+  quiz.appendChild(card);
+});
+
+quiz.addEventListener('click', e=>{
+  const opt = e.target.closest('.opt');
+  if(!opt || revealed) return;
+  const card = opt.closest('.q');
+  const q = Q[card.dataset.idx];
+  if(q.c.length === 1){
+    card.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
+    opt.classList.add('sel');
+  } else {
+    opt.classList.toggle('sel');
+  }
+});
+
+function reveal(){
+  revealed = true;
+  let score = 0;
+  document.querySelectorAll('.q').forEach(card=>{
+    card.classList.add('reveal');
+    const q = Q[card.dataset.idx];
+    const opts = card.querySelectorAll('.opt');
+    const selected = [];
+    opts.forEach((o,j)=>{
+      const isCorrect = q.c.includes(j);
+      const isSel = o.classList.contains('sel');
+      if(isSel) selected.push(j);
+      if(isCorrect) o.classList.add('correct');
+      if(isSel && !isCorrect) o.classList.add('wrong');
+    });
+    const ok = selected.length===q.c.length && selected.every(j=>q.c.includes(j));
+    const st = card.querySelector('.qstatus');
+    if(ok){ score++; st.className='qstatus good'; st.textContent='✓ Corect (+0,5 p)'; }
+    else { st.className='qstatus bad';
+      st.textContent='✗ Răspuns corect: '+q.c.map(j=>['A','B','C','D','E'][j]).join(', '); }
+  });
+  document.getElementById('score').innerHTML =
+    'Scor: <span>'+score+' / '+Q.length+'</span> ('+(score*0.5).toFixed(1)+' p)';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function resetAll(){
+  revealed=false;
+  document.querySelectorAll('.q').forEach(card=>{
+    card.classList.remove('reveal');
+    card.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel','correct','wrong'));
+  });
+  document.getElementById('score').textContent='';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>

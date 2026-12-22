@@ -1,0 +1,120 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[romanian]{babel}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+\title{\vspace{-1.5cm}Clasificatori bayesieni: naiv vs.\ nenaiv}
+\author{ Papacioc Rareș-Ioan, Grupa 252 }
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1cm}
+
+\section{Problema și datele}
+
+Am ales setul public \emph{Tic-Tac-Toe Endgame} (UCI), care are $N = 958$ de configurații finale de
+tablă de X și 0. Fiecare tablă e descrisă de $m = 9$ căsuțe (numerotate de la 0 la 8), iar fiecare căsuță poate fi $x$, $o$ sau
+$b$ (liberă). Clasa $y$ e \emph{positive} dacă X a câștigat (are trei pe o linie) și \emph{negative}
+altfel. Scopul meu e să ghicesc clasa pornind de la cele 9 căsuțe. Am amestecat datele cu un seed fixat
+și am păstrat $670 \text{ (70\%)}$ de table pentru antrenare și $288 \text{ (30\%)}$ pentru test.
+
+\section{Cum decid clasa}
+
+Fie o tablă cu căsuțele $x = (x_1, \dots, x_m)$. Caut clasa cea mai probabilă după ce mă uit la
+căsuțe, adică $y$ pentru care $P(y \mid x)$ e cel mai mare. Din formula lui Bayes,
+\[
+P(y \mid x) = \frac{P(y)\, P(x \mid y)}{P(x)}.
+\]
+Numitorul $P(x)$ e același și pentru \emph{positive}, și pentru \emph{negative}, deci când compar
+cele două clase nu contează și îl pot ignora. Îmi rămâne de ales clasa pentru care produsul de sus e
+cel mai mare:
+\[
+\hat{y} = \arg\max_{y} \; P(y)\, P(x \mid y).
+\]
+Aici $P(y)$ e probabilitatea clasei dinainte să văd ceva, pe care o aflu numărând cât de des apare
+fiecare clasă în datele de antrenare. $P(x \mid y)$ îmi spune
+cât de bine se potrivește clasa $y$ cu ce am observat. Singura diferență dintre cei doi clasificatori
+e felul în care scriu $P(x \mid y)$.
+
+\section{Clasificatorul naiv}
+
+La varianta naivă presupun că, odată ce știu clasa, căsuțele nu se mai influențează între ele, adică
+sunt independente condiționat ($A \perp\!\!\!\perp B \mid C \Leftrightarrow
+P(A \cap B \mid C) = P(A \mid C)\,P(B \mid C)$). E aceeași presupunere ca la EX\#2\,b) din laboratorul
+4, doar că aici am $9$ căsuțe în loc de $2$ cuvinte. Atunci pot desface produsul:
+\[
+P(x \mid y) = \prod_{i=1}^{m} P(x_i \mid y).
+\]
+Fiecare $P(x_i = v \mid y)$ e o probabilitate condiționată pe care o calculez tot numărând:
+\[
+P(x_i = v \mid y) = \frac{\#\{x_i = v \text{ și clasa } y\}}{\#\{\text{clasa } y\}}.
+\]
+
+\section{Clasificatorul nenaiv}
+
+Presupunerea că \emph{toate} căsuțele sunt independente de obicei nu e chiar adevărată. La varianta
+nenaivă renunț la ea, dar numai pentru o singură pereche: iau o pereche $(a, b)$ și las căsuța
+$b$ să depindă nu doar de clasă, ci și de $a$. Folosind definiția probabilității condiționate, scriu
+\[
+P(x \mid y) = P(x_a \mid y)\, P(x_b \mid x_a, y) \prod_{i \neq a, b} P(x_i \mid y),
+\]
+unde $P(x_b = w \mid x_a = v, y) = \dfrac{\#\{x_b = w,\ x_a = v \text{ și clasa } y\}}{\#\{x_a = v
+\text{ și clasa } y\}}$. Restul căsuțelor rămân tratate ca la modelul naiv. E exact ca extinderea din
+laborator, unde în loc de $P(\text{câștig} \mid \text{spam})$ am folosit
+$P(\text{câștig} \mid \text{spam}, \text{loterie})$.
+
+Ce pereche aleg? Vreau să pun legătura acolo unde presupunerea naivă e cel mai departe de adevăr,
+adică unde două căsuțe chiar se influențează când clasa e fixată. Ca să măsor asta folosesc direct
+definiția independenței condiționate din curs: dacă ar fi independente, ar trebui să am
+$P(x_a, x_b \mid y) = P(x_a \mid y)\,P(x_b \mid y)$. Mă uit deci cât de mare e diferența dintre cele
+două părți și o adun peste toate valorile și peste cele două clase:
+\[
+d(a, b) = \sum_{y} P(y) \sum_{v, w}
+\big| \, P(x_a = v,\, x_b = w \mid y) - P(x_a = v \mid y)\, P(x_b = w \mid y) \, \big| .
+\]
+Dacă $d(a, b) = 0$, cele două căsuțe sunt chiar independente condiționat; cu cât $d$ e mai mare, cu
+atât se influențează mai tare. Aleg perechea cu $d$ cel mai mare, care la mine iese căsuțele $2$ și
+$7$ (colțul dreapta-sus și căsuța de la mijloc-jos).
+
+\section{Rezultate și comparație}
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & Acuratețe (test) & Greșeli (din $288$) \\
+\midrule
+Naiv    & $0.6736$ & $94$ \\
+nenaiv  & $0.6944$ & $88$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.42\textwidth]{acuratete.png}
+\end{figure}
+
+Se poate observa că modelul nenaiv iese cu vreo $2$ puncte procentuale mai bine (de la $94$ la $88$
+de greșeli din $288$). Și, mai interesant, acuratețea nu e prea bună la niciunul (în jur de $67$--$69\%$),
+dar exact asta e ideea: la tic-tac-toe presupunerea naivă e clar greșită, pentru că nu câștigi cu o
+căsuță anume, ci cu o combinație de trei căsuțe pe o linie. Modelul naiv se uită la fiecare căsuță
+separat, așa că pierde tocmai informația care contează, adică felul în care căsuțele se potrivesc
+între ele.
+
+Modelul nenaiv leagă două căsuțe (le las să depindă una de alta), deci prinde o parte din aceste
+combinații și greșește mai puțin. Nu urcă spectaculos pentru că am legat o singură pereche, pe
+când o linie câștigătoare înseamnă trei căsuțe; ca să prind tot ar trebui să adaug mai multe
+dependențe. Totuși, se poate observa clar concluzia: atunci când caracteristicile chiar depind una de
+alta, renunțarea la ipoteza naivă ajută, spre deosebire de cazul în care ele sunt aproape independente
+și cei doi clasificatori ar ieși la fel.
+
+\end{document}

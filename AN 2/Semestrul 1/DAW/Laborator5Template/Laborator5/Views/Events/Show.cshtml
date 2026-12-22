@@ -1,0 +1,19 @@
+<h2>Afișare eveniment</h2>
+<br />
+
+<h4>@ViewBag.Event.Title</h4>
+<p>@ViewBag.Event.Description</p>
+<p>Data: @ViewBag.Event.Date.ToString("dd.MM.yyyy HH:mm")</p>
+<p>Locația: @ViewBag.Event.Location</p>
+
+<br />
+
+<form method="post" action="/Events/Delete/@ViewBag.Event.Id">
+
+    <button type="submit" class="btn btn-danger">Șterge evenimentul</button>
+
+</form>
+
+<br />
+
+<a href="/Events/Index" class="btn btn-success">Afișare evenimente</a>
